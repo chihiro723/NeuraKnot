@@ -22,6 +22,11 @@ type Agent struct {
 	SystemPrompt     *string
 	ToolsEnabled     bool
 	StreamingEnabled bool
+	VoiceEnabled     bool
+	RealtimeVoice    string
+	SpeechSpeed            float64
+	VoiceMaxResponseTokens int
+	VoiceInstructions      *string
 	IsActive         bool
 	MessageCount     int
 	LastChatAt       *time.Time
@@ -64,8 +69,12 @@ func NewAgent(
 		Temperature:      0.7,
 		MaxTokens:        2000,
 		ToolsEnabled:     true,
-		StreamingEnabled: false,
-		IsActive:         true,
+		StreamingEnabled:       false,
+		VoiceEnabled:           true,
+		RealtimeVoice:          "marin",
+		SpeechSpeed:            1.0,
+		VoiceMaxResponseTokens: DefaultVoiceMaxResponseTokens,
+		IsActive:               true,
 		MessageCount:     0,
 		CreatedAt:        now,
 		UpdatedAt:        now,
@@ -136,5 +145,5 @@ func (a *Agent) Validate() error {
 	if a.MaxTokens < 100 || a.MaxTokens > 8000 {
 		return errors.New("max tokens must be between 100 and 8000")
 	}
-	return nil
+	return a.ValidateVoiceSettings()
 }

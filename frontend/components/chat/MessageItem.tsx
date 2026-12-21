@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils/cn";
 import { formatDateSeparator } from "@/lib/utils/date";
 import { StreamingMessage } from "@/components/chat/StreamingMessage";
+import { FacilitatorMessage } from "@/components/chat/FacilitatorMessage";
 import type { Message } from "@/components/chat/ChatWindowClient";
 import type { SelectedChat } from "@/lib/types";
 import type { Components } from "react-markdown";
@@ -21,6 +22,8 @@ interface MessageItemProps {
   isGroupChat: boolean;
   isClient: boolean;
   showDateSeparator: boolean;
+  /** ユーザー発言の @メンションを強調するか（メンションを使わない広場では false） */
+  highlightMentions?: boolean;
 }
 
 /**
@@ -43,13 +46,17 @@ const processTextWithMentions = (text: string) => {
   });
 };
 
+const plainMarkdownComponents: Components = {
+  a: ({ node, ...props }) => (
+    <a {...props} target="_blank" rel="noopener noreferrer" />
+  ),
+};
+
 /**
  * ReactMarkdownのカスタムコンポーネント
  */
 const markdownComponents: Components = {
-  a: ({ node, ...props }) => (
-    <a {...props} target="_blank" rel="noopener noreferrer" />
-  ),
+  ...plainMarkdownComponents,
   p: ({ node, children, ...props }) => {
     const processedChildren = React.Children.map(children, (child) => {
       if (typeof child === "string") {
@@ -74,6 +81,7 @@ export const MessageItem = React.memo(function MessageItem({
   isGroupChat,
   isClient,
   showDateSeparator,
+  highlightMentions = true,
 }: MessageItemProps) {
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);
@@ -160,7 +168,11 @@ export const MessageItem = React.memo(function MessageItem({
                     <div className="max-w-full text-sm leading-relaxed break-words lg:text-base overflow-wrap-anywhere word-break-break-word markdown-chat">
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
-                        components={markdownComponents}
+                        components={
+                          highlightMentions
+                            ? markdownComponents
+                            : plainMarkdownComponents
+                        }
                       >
                         {message.content}
                       </ReactMarkdown>
@@ -169,6 +181,11 @@ export const MessageItem = React.memo(function MessageItem({
                 </div>
               </div>
             </div>
+          ) : message.sender_type === "facilitator" ? (
+            <FacilitatorMessage
+              content={message.content}
+              timeLabel={isClient ? formatTime(message.created_at) : "--:--"}
+            />
           ) : (
             /* AIメッセージ（左側） */
             <StreamingMessage

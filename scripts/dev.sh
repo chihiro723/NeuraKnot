@@ -144,6 +144,14 @@ start_services() {
         log_info "$service サービス起動完了！"
     else
         log_info "開発環境起動完了！"
+        if docker ps --format '{{.Names}}' | grep -qi postgres; then
+            log_info "データベースマイグレーションを適用します..."
+            if "$(dirname "$0")/scripts/migrate-local.sh" up; then
+                log_success "マイグレーション適用済み"
+            else
+                log_warn "マイグレーションに失敗しました。手動で ./scripts/migrate-local.sh up を実行してください"
+            fi
+        fi
         show_access_urls
     fi
 }

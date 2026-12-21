@@ -48,7 +48,9 @@ export function AppNavigation({ profile }: AppNavigationProps) {
               )}
 
               <Icon className="w-6 h-6" />
-              <span className="mt-1 text-xs font-medium">{tab.label}</span>
+              <span className="mt-1 text-xs font-medium">
+                {tab.mobileLabel ?? tab.label}
+              </span>
             </Link>
           );
         })}
@@ -78,8 +80,6 @@ export function AppNavigation({ profile }: AppNavigationProps) {
               </span>
             )}
           </div>
-          {/* オンラインインジケーター */}
-          <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-400 rounded-full border-2 border-black shadow-lg animate-pulse" />
         </div>
       </Link>
 

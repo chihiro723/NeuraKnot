@@ -70,16 +70,6 @@ export function SettingsListSidebar({ profile }: SettingsListSidebarProps) {
               <p className="text-sm text-gray-500 dark:text-gray-400 lg:text-xs">
                 {profile.email}
               </p>
-              <div className="flex items-center mt-1">
-                <div
-                  className={`w-2 h-2 rounded-full mr-2 ${
-                    profile.status === "online" ? "bg-green-500" : "bg-gray-400"
-                  }`}
-                ></div>
-                <p className="text-xs text-gray-400 dark:text-gray-500 lg:text-[11px]">
-                  {profile.status === "online" ? "オンライン" : "オフライン"}
-                </p>
-              </div>
             </div>
           </div>
         </Link>

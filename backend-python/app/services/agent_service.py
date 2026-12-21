@@ -27,36 +27,8 @@ class AgentService:
         "analytical": "あなたは論理的で分析的な専門家です。データや事実に基づいた客観的な分析を提供し、明確な結論を導いてください。",
         "concise": "あなたは簡潔で要点を絞った応答をする専門家です。無駄を省き、核心的な情報のみを提供してください。"
     }
-    
-    @staticmethod
-    def _build_system_prompt(persona: str, custom_prompt: str = None, user_name: str = None, agent_name: str = None) -> str:
-        """
-        ペルソナに応じたシステムプロンプトを構築
-        
-        Args:
-            persona: ペルソナ名
-            custom_prompt: カスタムプロンプト（Go側で既にペルソナプロンプトと連結済み）
-            user_name: ユーザー名（会話の相手）
-            agent_name: エージェント名（自分の名前）
-            
-        Returns:
-            システムプロンプト文字列
-        """
-        # エージェント名の文脈を追加
-        agent_context = ""
-        if agent_name:
-            agent_context = f"\n\n【あなたの名前】\nあなたの名前は「{agent_name}」です。必ずこの名前で自己認識してください。"
-        
-        # ユーザー名の文脈を追加
-        user_context = ""
-        if user_name:
-            user_context = f"\n\n【会話相手の情報】\nあなたは今、{user_name}さんと会話しています。自然で親しみやすい対話を心がけてください。"
-        
-        # custom_promptが渡された場合は、既にGo側でペルソナプロンプトと連結されているのでそのまま使用
-        if custom_prompt:
-            # ツール使用の指示を追加
-            return f"""{custom_prompt}{agent_context}{user_context}
 
+    TOOL_GUIDANCE = """
 【ツール活用の最重要指示】
 - **利用可能なツールを最大限積極的に活用してください**
 - ユーザーの質問に対して、ツールを使うことでより正確で有用な回答ができる場合は、**必ずツールを使用してください**
@@ -68,6 +40,49 @@ class AgentService:
 - 回答後、**利用可能な他のツールを使ってさらにできることを積極的に紹介してください**
 - ユーザーの潜在的なニーズを先回りして提案することで、より有用な体験を提供してください
 """
+    
+    @staticmethod
+    def _build_system_prompt(
+        persona: str,
+        custom_prompt: str = None,
+        user_name: str = None,
+        agent_name: str = None,
+        tool_guidance: bool = True,
+    ) -> str:
+        """
+        ペルソナに応じたシステムプロンプトを構築
+        
+        Args:
+            persona: ペルソナ名
+            custom_prompt: カスタムプロンプト（Go側で既にペルソナプロンプトと連結済み）
+            user_name: ユーザー名（会話の相手）
+            agent_name: エージェント名（自分の名前）
+            tool_guidance: ツール積極活用・追加提案の指示を付けるか
+            
+        Returns:
+            システムプロンプト文字列
+        """
+        # エージェント名の文脈を追加
+        agent_context = ""
+        if agent_name:
+            agent_context = (
+                f"\n\n【あなたの名前】\n"
+                f"あなたの名前は「{agent_name}」です。必ずこの名前で自己認識してください。\n"
+                f"会話履歴の assistant はあなた自身の過去発言のみです。"
+                f"user メッセージで他者名（AI参加者）が付いているものは別エージェントの発言であり、あなたの発言ではありません。"
+            )
+        
+        # ユーザー名の文脈を追加
+        user_context = ""
+        if user_name:
+            user_context = f"\n\n【会話相手の情報】\nあなたは今、{user_name}さんと会話しています。自然で親しみやすい対話を心がけてください。"
+        
+        # 広場の司会・ゲストのように短い掛け合いが目的の呼び出しでは、ツール提案で発言が膨らむため付けない
+        tool_section = AgentService.TOOL_GUIDANCE if tool_guidance else ""
+
+        # custom_promptが渡された場合は、既にGo側でペルソナプロンプトと連結されているのでそのまま使用
+        if custom_prompt:
+            return f"{custom_prompt}{agent_context}{user_context}\n{tool_section}"
         
         # custom_promptがない場合は、ペルソナのデフォルトプロンプトを使用
         # ペルソナが空文字列の場合は"none"として扱う
@@ -77,19 +92,7 @@ class AgentService:
             AgentService.PERSONA_PROMPTS["none"]
         )
         
-        return f"""{base_prompt}{user_context}
-
-【ツール活用の最重要指示】
-- **利用可能なツールを最大限積極的に活用してください**
-- ユーザーの質問に対して、ツールを使うことでより正確で有用な回答ができる場合は、**必ずツールを使用してください**
-- 複数のツールを組み合わせることで、より豊かな回答が可能です
-- ツールの結果を受け取ったら、それを元にユーザーにわかりやすく丁寧に説明してください
-- **ツールを使わずに推測で答えるのは避けてください**。正確な情報が必要な場合は必ずツールを使用すること
-
-【回答時の追加提案】
-- 回答後、**利用可能な他のツールを使ってさらにできることを積極的に紹介してください**
-- ユーザーの潜在的なニーズを先回りして提案することで、より有用な体験を提供してください
-"""
+        return f"{base_prompt}{user_context}\n{tool_section}"
     
     @staticmethod
     def _convert_history_to_messages(history: List) -> List:
@@ -174,7 +177,8 @@ class AgentService:
             request.agent_config.persona,
             request.agent_config.custom_system_prompt,
             request.user_name,
-            request.agent_config.agent_name  # エージェント名を渡す
+            request.agent_config.agent_name,  # エージェント名を渡す
+            request.agent_config.tool_guidance,
         )
         
         # プロバイダーごとに適切なエージェントを作成

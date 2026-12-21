@@ -15,6 +15,7 @@ type GroupMemberResponse struct {
 	AIAgentIcon  string `json:"ai_agent_icon"`
 	AIAgentModel string `json:"ai_agent_model"`
 	DisplayOrder int    `json:"display_order"`
+	IsOnline     bool   `json:"is_online"`
 	JoinedAt     string `json:"joined_at"`
 }
 
@@ -28,6 +29,7 @@ func ToGroupMemberResponse(member *groupchat.GroupMember) *GroupMemberResponse {
 		AIAgentIcon:  member.AIAgentIcon,
 		AIAgentModel: member.AIAgentModel,
 		DisplayOrder: member.DisplayOrder,
+		IsOnline:     member.IsOnline,
 		JoinedAt:     member.JoinedAt.Format(time.RFC3339),
 	}
 }
@@ -51,6 +53,7 @@ type GroupChatResponse struct {
 	LastMessageAt *string                `json:"last_message_at,omitempty"`
 	LastMessage   *LastMessageResponse   `json:"last_message,omitempty"`
 	IsActive      bool                   `json:"is_active"`
+	IsPlaza       bool                   `json:"is_plaza"`
 	Members       []*GroupMemberResponse `json:"members"`
 	CreatedAt     string                 `json:"created_at"`
 	UpdatedAt     string                 `json:"updated_at"`
@@ -67,6 +70,7 @@ func ToGroupChatResponse(gc *groupchat.GroupChat) *GroupChatResponse {
 		SystemPrompt: gc.SystemPrompt,
 		MessageCount: gc.MessageCount,
 		IsActive:     gc.IsActive,
+		IsPlaza:      gc.IsPlaza,
 		CreatedAt:    gc.CreatedAt.Format(time.RFC3339),
 		UpdatedAt:    gc.UpdatedAt.Format(time.RFC3339),
 	}
@@ -144,6 +148,10 @@ func ToGroupMessageResponse(msg *groupchat.GroupMessage) *GroupMessageResponse {
 		CreatedAt:        msg.CreatedAt.Format(time.RFC3339),
 	}
 
+	if msg.IsFacilitatorMessage() {
+		resp.SenderID = ""
+	}
+
 	if msg.ParentMessageID != nil {
 		parentID := msg.ParentMessageID.String()
 		resp.ParentMessageID = &parentID
@@ -188,6 +196,10 @@ type TokenUsage struct {
 	Prompt     int `json:"prompt"`
 	Completion int `json:"completion"`
 	Total      int `json:"total"`
+	// Provider / Model は使用した LLM。コスト記録時の単価参照に使う。
+	// Python 側が返さない場合に備え、ハンドラ側でフォールバックする。
+	Provider string `json:"provider,omitempty"`
+	Model    string `json:"model,omitempty"`
 }
 
 // SuggestedQuestionsResponse は質問候補生成レスポンス

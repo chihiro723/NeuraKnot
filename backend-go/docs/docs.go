@@ -883,6 +883,230 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/ai-agents/{id}/voice-call/webrtc": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "text/plain"
+                ],
+                "produces": [
+                    "text/plain"
+                ],
+                "tags": [
+                    "AI Agent"
+                ],
+                "summary": "エージェント音声通話（WebRTC SDP シグナリング）",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Agent ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "SDP answer",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/chat-pins": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "ログインユーザーがピン留めしているチャット（1対1／グループ）の一覧を取得します。並びは pinned_at DESC（新しくピンしたものほど上）。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ChatPin"
+                ],
+                "summary": "チャットピン一覧取得",
+                "responses": {
+                    "200": {
+                        "description": "取得成功",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ChatPinsResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "認証エラー",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "サーバーエラー",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/chat-pins/{chat_type}/{target_id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "指定のチャットをピン留めします。既にピン留め済みの場合も 200 を返します（冪等）。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ChatPin"
+                ],
+                "summary": "チャットピン留め",
+                "parameters": [
+                    {
+                        "enum": [
+                            "direct",
+                            "group"
+                        ],
+                        "type": "string",
+                        "description": "チャット種別",
+                        "name": "chat_type",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "ピン対象のID（direct の場合は ai_agent_id、group の場合は group_chat_id）",
+                        "name": "target_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ピン留め成功",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "バリデーションエラー",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "認証エラー",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "権限エラー",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "対象が見つかりません",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "サーバーエラー",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "指定のチャットのピン留めを解除します。ピン留めされていない場合も 200 を返します（冪等）。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ChatPin"
+                ],
+                "summary": "チャットピン解除",
+                "parameters": [
+                    {
+                        "enum": [
+                            "direct",
+                            "group"
+                        ],
+                        "type": "string",
+                        "description": "チャット種別",
+                        "name": "chat_type",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "ピン対象のID",
+                        "name": "target_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ピン解除成功",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "バリデーションエラー",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "認証エラー",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "サーバーエラー",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/conversations": {
             "get": {
                 "security": [
@@ -1216,6 +1440,70 @@ const docTemplate = `{
                         "description": "送信成功",
                         "schema": {
                             "$ref": "#/definitions/backend-go_internal_handler_http_response.SendMessageResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "バリデーションエラー",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "認証エラー",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "サーバーエラー",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/conversations/{id}/messages/complete": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "ブラウザ(WebLLM)で生成された AI 応答を DB に保存します（ローカル推論はコスト$0）",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "クライアント推論結果の保存",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "会話ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "生成された応答",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.CompleteClientInferenceRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "保存成功",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.MessageResponse"
                         }
                     },
                     "400": {
@@ -2071,6 +2359,235 @@ const docTemplate = `{
                     },
                     "503": {
                         "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/plaza": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Plaza"
+                ],
+                "summary": "広場を取得（未作成なら作成・メンバー同期）",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_handler_http.PlazaResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/plaza/members/{memberId}/attendance": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "出席状態を反転し、オンライン左・オフライン右になるよう表示順を再採番する",
+                "tags": [
+                    "Plaza"
+                ],
+                "summary": "広場メンバーの出席状態を切り替え",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "広場メンバーID（group_chat_members.id）",
+                        "name": "memberId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_handler_http.PlazaMembersResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/plaza/messages/stream": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "発言を保存し、司会が1発言ごとにオンラインのゲスト（または司会自身）から次の話し手を決めて、\nクライアントが接続を切る（停止する）まで会話を続ける。\nイベント: user_message_saved, turn_start, turn_chunk, turn_complete, turn_failed, conversation_end, error",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "text/event-stream"
+                ],
+                "tags": [
+                    "Plaza"
+                ],
+                "summary": "広場に発言（ストリーミング）",
+                "parameters": [
+                    {
+                        "description": "発言内容",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.SendPlazaMessageRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ストリーミング成功"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/plaza/settings": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Plaza"
+                ],
+                "summary": "広場の会話設定を取得",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_handler_http.PlazaSettingsResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Plaza"
+                ],
+                "summary": "広場の会話設定を更新",
+                "parameters": [
+                    {
+                        "description": "会話設定（全項目）",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.UpdatePlazaSettingsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_handler_http.PlazaSettingsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/plaza/topic-breaks": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "ログ上に「ここから新しい話題」の線を描くための区切り（古い順、直近50件）",
+                "tags": [
+                    "Plaza"
+                ],
+                "summary": "広場の話題の区切り一覧",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_handler_http.PlazaTopicBreaksResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "区切りより前の発言はログに残したまま、司会とゲストには見せないようにする。\n区切りの後にまだ発言がなければ、新しく作らず直前の区切りを返す",
+                "tags": [
+                    "Plaza"
+                ],
+                "summary": "広場で新しい話題を始める",
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/internal_handler_http.PlazaTopicBreakResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
@@ -3445,6 +3962,29 @@ const docTemplate = `{
                 }
             }
         },
+        "backend-go_internal_handler_http_request.CompleteClientInferenceRequest": {
+            "type": "object",
+            "required": [
+                "content"
+            ],
+            "properties": {
+                "completion_tokens": {
+                    "type": "integer"
+                },
+                "content": {
+                    "description": "Content は生成された AI 応答本文",
+                    "type": "string"
+                },
+                "processing_time_ms": {
+                    "description": "ProcessingTimeMs は生成にかかった時間（任意）",
+                    "type": "integer"
+                },
+                "prompt_tokens": {
+                    "description": "PromptTokens / CompletionTokens は WebLLM が返す使用トークン数（任意）",
+                    "type": "integer"
+                }
+            }
+        },
         "backend-go_internal_handler_http_request.ConfirmForgotPasswordRequest": {
             "type": "object",
             "required": [
@@ -3493,6 +4033,9 @@ const docTemplate = `{
                 "description": {
                     "type": "string"
                 },
+                "max_tokens": {
+                    "type": "integer"
+                },
                 "model": {
                     "type": "string"
                 },
@@ -3506,12 +4049,18 @@ const docTemplate = `{
                 "provider": {
                     "type": "string"
                 },
+                "realtime_voice": {
+                    "type": "string"
+                },
                 "services": {
                     "description": "サービス設定",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/backend-go_internal_handler_http_request.ServiceConfigRequest"
                     }
+                },
+                "speech_speed": {
+                    "type": "number"
                 },
                 "streaming_enabled": {
                     "description": "nilの場合はtrueがデフォルト",
@@ -3520,6 +4069,19 @@ const docTemplate = `{
                 "system_prompt": {
                     "description": "カスタムシステムプロンプト",
                     "type": "string"
+                },
+                "temperature": {
+                    "type": "number"
+                },
+                "voice_enabled": {
+                    "description": "音声通話（OpenAI Realtime。テキストの provider とは独立）",
+                    "type": "boolean"
+                },
+                "voice_instructions": {
+                    "type": "string"
+                },
+                "voice_max_response_tokens": {
+                    "type": "integer"
                 }
             }
         },
@@ -3683,6 +4245,18 @@ const docTemplate = `{
                 }
             }
         },
+        "backend-go_internal_handler_http_request.SendPlazaMessageRequest": {
+            "type": "object",
+            "required": [
+                "content"
+            ],
+            "properties": {
+                "content": {
+                    "type": "string",
+                    "maxLength": 10000
+                }
+            }
+        },
         "backend-go_internal_handler_http_request.ServiceConfigRequest": {
             "type": "object",
             "required": [
@@ -3766,6 +4340,12 @@ const docTemplate = `{
                 "provider": {
                     "type": "string"
                 },
+                "realtime_voice": {
+                    "type": "string"
+                },
+                "speech_speed": {
+                    "type": "number"
+                },
                 "streaming_enabled": {
                     "type": "boolean"
                 },
@@ -3777,6 +4357,15 @@ const docTemplate = `{
                 },
                 "tools_enabled": {
                     "type": "boolean"
+                },
+                "voice_enabled": {
+                    "type": "boolean"
+                },
+                "voice_instructions": {
+                    "type": "string"
+                },
+                "voice_max_response_tokens": {
+                    "type": "integer"
                 }
             }
         },
@@ -3794,6 +4383,56 @@ const docTemplate = `{
                 },
                 "system_prompt": {
                     "type": "string"
+                }
+            }
+        },
+        "backend-go_internal_handler_http_request.UpdatePlazaSettingsRequest": {
+            "type": "object",
+            "required": [
+                "energy",
+                "facilitator_persona",
+                "facilitator_presence",
+                "mode",
+                "speech_length",
+                "tempo",
+                "user_involvement"
+            ],
+            "properties": {
+                "auto_stop_turns": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "energy": {
+                    "type": "string",
+                    "example": "normal"
+                },
+                "facilitator_persona": {
+                    "type": "string",
+                    "example": "entertainer"
+                },
+                "facilitator_presence": {
+                    "type": "string",
+                    "example": "normal"
+                },
+                "mode": {
+                    "type": "string",
+                    "example": "casual"
+                },
+                "speech_length": {
+                    "type": "string",
+                    "example": "natural"
+                },
+                "tempo": {
+                    "type": "string",
+                    "example": "normal"
+                },
+                "topic": {
+                    "type": "string",
+                    "example": "冬休みの過ごし方"
+                },
+                "user_involvement": {
+                    "type": "string",
+                    "example": "sometimes"
                 }
             }
         },
@@ -3916,6 +4555,15 @@ const docTemplate = `{
                 "provider": {
                     "type": "string"
                 },
+                "realtime_voice": {
+                    "type": "string"
+                },
+                "speech_speed": {
+                    "type": "number"
+                },
+                "streaming_enabled": {
+                    "type": "boolean"
+                },
                 "system_prompt": {
                     "type": "string"
                 },
@@ -3930,6 +4578,15 @@ const docTemplate = `{
                 },
                 "user_id": {
                     "type": "string"
+                },
+                "voice_enabled": {
+                    "type": "boolean"
+                },
+                "voice_instructions": {
+                    "type": "string"
+                },
+                "voice_max_response_tokens": {
+                    "type": "integer"
                 }
             }
         },
@@ -4026,6 +4683,36 @@ const docTemplate = `{
             "properties": {
                 "url": {
                     "type": "string"
+                }
+            }
+        },
+        "backend-go_internal_handler_http_response.ChatPinResponse": {
+            "type": "object",
+            "properties": {
+                "chat_type": {
+                    "description": "\"direct\" | \"group\"",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "pinned_at": {
+                    "description": "RFC3339",
+                    "type": "string"
+                },
+                "target_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "backend-go_internal_handler_http_response.ChatPinsResponse": {
+            "type": "object",
+            "properties": {
+                "pins": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.ChatPinResponse"
+                    }
                 }
             }
         },
@@ -4173,6 +4860,9 @@ const docTemplate = `{
                 "is_active": {
                     "type": "boolean"
                 },
+                "is_plaza": {
+                    "type": "boolean"
+                },
                 "last_message": {
                     "$ref": "#/definitions/backend-go_internal_handler_http_response.LastMessageResponse"
                 },
@@ -4239,6 +4929,9 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "is_online": {
+                    "type": "boolean"
                 },
                 "joined_at": {
                     "type": "string"
@@ -4525,8 +5218,15 @@ const docTemplate = `{
                 "completion": {
                     "type": "integer"
                 },
+                "model": {
+                    "type": "string"
+                },
                 "prompt": {
                     "type": "integer"
+                },
+                "provider": {
+                    "description": "Provider / Model は使用した LLM。コスト記録時の単価参照に使う。\nPython 側が返さない場合に備え、ハンドラ側でフォールバックする。",
+                    "type": "string"
                 },
                 "total": {
                     "type": "integer"
@@ -4578,6 +5278,12 @@ const docTemplate = `{
         "backend-go_internal_handler_http_response.TokensByModelResponse": {
             "type": "object",
             "properties": {
+                "avg_completion_cost_per_1m": {
+                    "type": "number"
+                },
+                "avg_prompt_cost_per_1m": {
+                    "type": "number"
+                },
                 "completion_tokens": {
                     "type": "integer"
                 },
@@ -4755,6 +5461,79 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/backend-go_internal_handler_http_response.UserResponse"
+                    }
+                }
+            }
+        },
+        "internal_handler_http.PlazaMembersResponse": {
+            "type": "object",
+            "properties": {
+                "members": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupMemberResponse"
+                    }
+                }
+            }
+        },
+        "internal_handler_http.PlazaResponse": {
+            "type": "object",
+            "properties": {
+                "plaza": {
+                    "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupChatResponse"
+                }
+            }
+        },
+        "internal_handler_http.PlazaSettingsResponse": {
+            "type": "object",
+            "properties": {
+                "auto_stop_turns": {
+                    "type": "integer"
+                },
+                "energy": {
+                    "type": "string"
+                },
+                "facilitator_persona": {
+                    "type": "string"
+                },
+                "facilitator_presence": {
+                    "type": "string"
+                },
+                "mode": {
+                    "type": "string"
+                },
+                "speech_length": {
+                    "type": "string"
+                },
+                "tempo": {
+                    "type": "string"
+                },
+                "topic": {
+                    "type": "string"
+                },
+                "user_involvement": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_handler_http.PlazaTopicBreakResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_handler_http.PlazaTopicBreaksResponse": {
+            "type": "object",
+            "properties": {
+                "topic_breaks": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_handler_http.PlazaTopicBreakResponse"
                     }
                 }
             }

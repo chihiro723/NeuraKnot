@@ -10,6 +10,7 @@
 - [AWS インフラ](#aws-インフラ)
 - [バックエンド](#バックエンド)
 - [フロントエンド](#フロントエンド)
+- [音声通話（Realtime）](#音声通話realtime)
 - [将来の機能](#将来の機能)
 
 ## プロジェクト全体
@@ -28,6 +29,16 @@
 - マイグレーション管理（golang-migrate）
 - セキュリティ（AES-256-GCM 暗号化）
 - パフォーマンス最適化
+
+### [LOCAL_LLM_WEBLLM_INTEGRATION.md](./LOCAL_LLM_WEBLLM_INTEGRATION.md)
+
+ローカルLLM（WebLLM）ハイブリッド統合
+
+- 実行場所（`execution_location`）による推論経路の分岐設計
+- マイグレーション 000012（`webllm` プロバイダー / 実行場所カラム）
+- Go の prepare / complete チャットフロー
+- フロントのエンジン管理・送信ルーター・管理UI
+- 課金 $0 の担保と検証結果
 
 ## AWS インフラ
 
@@ -113,6 +124,17 @@ Swagger/OpenAPI 設定ガイド
 - Server Components
 - データフェッチパターン
 - キャッシング戦略
+
+## 音声通話（Realtime）
+
+### [VOICE_REALTIME_DESIGN.md](./VOICE_REALTIME_DESIGN.md)
+
+1:1 AI 音声通話の設計（MVP・構成・**OpenAI Realtime API 選定理由**）
+
+- 会話性能・パーソナライズ・speed / Barge-in を重視したプロバイダー比較
+- Go が SDP シグナリングを中継（`POST .../voice-call/webrtc`）+ フロント WebRTC
+- チャットの provider とは独立（**webllm のみ非対応**）
+- エージェント音声設定: マイグレーション `000013`
 
 ## 将来の機能
 

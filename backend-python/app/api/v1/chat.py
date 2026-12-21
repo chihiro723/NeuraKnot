@@ -152,7 +152,9 @@ async def chat_stream(request: ChatRequest):
             system_prompt = AgentService._build_system_prompt(
                 request.agent_config.persona,
                 request.agent_config.custom_system_prompt,
-                request.user_name
+                request.user_name,
+                request.agent_config.agent_name,
+                request.agent_config.tool_guidance,
             )
             
             prompt = ChatPromptTemplate.from_messages([

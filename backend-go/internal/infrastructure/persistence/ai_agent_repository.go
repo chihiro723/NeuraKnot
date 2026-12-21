@@ -26,13 +26,17 @@ func (r *AIAgentRepository) Save(ctx context.Context, agent *ai.Agent) error {
 		INSERT INTO ai_agents (
 			id, user_id, name, description, avatar_url,
 			persona_type, provider, model, temperature, max_tokens,
-			system_prompt, tools_enabled, streaming_enabled, is_active,
-			message_count, last_chat_at, created_at, updated_at
+			system_prompt, tools_enabled, streaming_enabled,
+			voice_enabled, realtime_voice, speech_speed,
+			voice_max_response_tokens, voice_instructions,
+			is_active, message_count, last_chat_at, created_at, updated_at
 		) VALUES (
 			$1, $2, $3, $4, $5,
 			$6, $7, $8, $9, $10,
-			$11, $12, $13, $14,
-			$15, $16, $17, $18
+			$11, $12, $13,
+			$14, $15, $16,
+			$17, $18,
+			$19, $20, $21, $22, $23
 		)
 	`
 
@@ -40,8 +44,10 @@ func (r *AIAgentRepository) Save(ctx context.Context, agent *ai.Agent) error {
 		ctx, query,
 		agent.ID, agent.UserID, agent.Name, agent.Description, agent.AvatarURL,
 		agent.PersonaType.String(), agent.Provider.String(), agent.Model, agent.Temperature, agent.MaxTokens,
-		agent.SystemPrompt, agent.ToolsEnabled, agent.StreamingEnabled, agent.IsActive,
-		agent.MessageCount, agent.LastChatAt, agent.CreatedAt, agent.UpdatedAt,
+		agent.SystemPrompt, agent.ToolsEnabled, agent.StreamingEnabled,
+		agent.VoiceEnabled, agent.RealtimeVoice, agent.SpeechSpeed,
+		agent.VoiceMaxResponseTokens, agent.VoiceInstructions,
+		agent.IsActive, agent.MessageCount, agent.LastChatAt, agent.CreatedAt, agent.UpdatedAt,
 	)
 	return err
 }
@@ -52,8 +58,10 @@ func (r *AIAgentRepository) FindByID(ctx context.Context, id uuid.UUID) (*ai.Age
 		SELECT
 			id, user_id, name, description, avatar_url,
 			persona_type, provider, model, temperature, max_tokens,
-			system_prompt, tools_enabled, streaming_enabled, is_active,
-			message_count, last_chat_at, created_at, updated_at
+			system_prompt, tools_enabled, streaming_enabled,
+			voice_enabled, realtime_voice, speech_speed,
+			voice_max_response_tokens, voice_instructions,
+			is_active, message_count, last_chat_at, created_at, updated_at
 		FROM ai_agents
 		WHERE id = $1 AND is_active = true
 	`
@@ -64,8 +72,10 @@ func (r *AIAgentRepository) FindByID(ctx context.Context, id uuid.UUID) (*ai.Age
 	err := r.db.QueryRowContext(ctx, query, id).Scan(
 		&agent.ID, &agent.UserID, &agent.Name, &agent.Description, &agent.AvatarURL,
 		&personaTypeStr, &providerStr, &agent.Model, &agent.Temperature, &agent.MaxTokens,
-		&agent.SystemPrompt, &agent.ToolsEnabled, &agent.StreamingEnabled, &agent.IsActive,
-		&agent.MessageCount, &agent.LastChatAt, &agent.CreatedAt, &agent.UpdatedAt,
+		&agent.SystemPrompt, &agent.ToolsEnabled, &agent.StreamingEnabled,
+		&agent.VoiceEnabled, &agent.RealtimeVoice, &agent.SpeechSpeed,
+		&agent.VoiceMaxResponseTokens, &agent.VoiceInstructions,
+		&agent.IsActive, &agent.MessageCount, &agent.LastChatAt, &agent.CreatedAt, &agent.UpdatedAt,
 	)
 
 	if err == sql.ErrNoRows {
@@ -100,8 +110,10 @@ func (r *AIAgentRepository) FindByUserID(ctx context.Context, userID uuid.UUID) 
 		SELECT
 			id, user_id, name, description, avatar_url,
 			persona_type, provider, model, temperature, max_tokens,
-			system_prompt, tools_enabled, streaming_enabled, is_active,
-			message_count, last_chat_at, created_at, updated_at
+			system_prompt, tools_enabled, streaming_enabled,
+			voice_enabled, realtime_voice, speech_speed,
+			voice_max_response_tokens, voice_instructions,
+			is_active, message_count, last_chat_at, created_at, updated_at
 		FROM ai_agents
 		WHERE user_id = $1 AND is_active = true
 		ORDER BY created_at DESC
@@ -121,8 +133,10 @@ func (r *AIAgentRepository) FindByUserID(ctx context.Context, userID uuid.UUID) 
 		err = rows.Scan(
 			&agent.ID, &agent.UserID, &agent.Name, &agent.Description, &agent.AvatarURL,
 			&personaTypeStr, &providerStr, &agent.Model, &agent.Temperature, &agent.MaxTokens,
-			&agent.SystemPrompt, &agent.ToolsEnabled, &agent.StreamingEnabled, &agent.IsActive,
-			&agent.MessageCount, &agent.LastChatAt, &agent.CreatedAt, &agent.UpdatedAt,
+			&agent.SystemPrompt, &agent.ToolsEnabled, &agent.StreamingEnabled,
+			&agent.VoiceEnabled, &agent.RealtimeVoice, &agent.SpeechSpeed,
+			&agent.VoiceMaxResponseTokens, &agent.VoiceInstructions,
+			&agent.IsActive, &agent.MessageCount, &agent.LastChatAt, &agent.CreatedAt, &agent.UpdatedAt,
 		)
 		if err != nil {
 			return nil, err
@@ -165,10 +179,15 @@ func (r *AIAgentRepository) Update(ctx context.Context, agent *ai.Agent) error {
 			system_prompt = $10,
 			tools_enabled = $11,
 			streaming_enabled = $12,
-			is_active = $13,
-			message_count = $14,
-			last_chat_at = $15,
-			updated_at = $16
+			voice_enabled = $13,
+			realtime_voice = $14,
+			speech_speed = $15,
+			voice_max_response_tokens = $16,
+			voice_instructions = $17,
+			is_active = $18,
+			message_count = $19,
+			last_chat_at = $20,
+			updated_at = $21
 		WHERE id = $1
 	`
 
@@ -178,8 +197,10 @@ func (r *AIAgentRepository) Update(ctx context.Context, agent *ai.Agent) error {
 		agent.Name, agent.Description, agent.AvatarURL,
 		agent.PersonaType.String(), agent.Provider.String(), agent.Model,
 		agent.Temperature, agent.MaxTokens,
-		agent.SystemPrompt, agent.ToolsEnabled, agent.StreamingEnabled, agent.IsActive,
-		agent.MessageCount, agent.LastChatAt, agent.UpdatedAt,
+		agent.SystemPrompt, agent.ToolsEnabled, agent.StreamingEnabled,
+		agent.VoiceEnabled, agent.RealtimeVoice, agent.SpeechSpeed,
+		agent.VoiceMaxResponseTokens, agent.VoiceInstructions,
+		agent.IsActive, agent.MessageCount, agent.LastChatAt, agent.UpdatedAt,
 	)
 	return err
 }

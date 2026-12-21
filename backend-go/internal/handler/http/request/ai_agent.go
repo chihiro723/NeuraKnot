@@ -13,11 +13,20 @@ type CreateAgentRequest struct {
 	PersonaType      string                 `json:"persona_type"` // 空文字列許可（未選択 = none）
 	Provider         string                 `json:"provider"`
 	Model            string                 `json:"model"`
+	Temperature      *float64               `json:"temperature,omitempty"`
+	MaxTokens        *int                   `json:"max_tokens,omitempty"`
 	Description      *string                `json:"description"`
 	AvatarURL        *string                `json:"avatar_url"`         // アバター画像URL
 	SystemPrompt     *string                `json:"system_prompt"`      // カスタムシステムプロンプト
 	StreamingEnabled *bool                  `json:"streaming_enabled"`  // nilの場合はtrueがデフォルト
 	Services         []ServiceConfigRequest `json:"services,omitempty"` // サービス設定
+
+	// 音声通話（OpenAI Realtime。テキストの provider とは独立）
+	VoiceEnabled           *bool    `json:"voice_enabled,omitempty"`
+	RealtimeVoice          *string  `json:"realtime_voice,omitempty"`
+	SpeechSpeed            *float64 `json:"speech_speed,omitempty"`
+	VoiceMaxResponseTokens *int     `json:"voice_max_response_tokens,omitempty"`
+	VoiceInstructions      *string  `json:"voice_instructions,omitempty"`
 }
 
 // UpdateAgentRequest はAI Agent更新リクエスト
@@ -33,4 +42,10 @@ type UpdateAgentRequest struct {
 	SystemPrompt     *string  `json:"system_prompt,omitempty"`
 	ToolsEnabled     *bool    `json:"tools_enabled,omitempty"`
 	StreamingEnabled *bool    `json:"streaming_enabled,omitempty"`
+
+	VoiceEnabled           *bool    `json:"voice_enabled,omitempty"`
+	RealtimeVoice          *string  `json:"realtime_voice,omitempty"`
+	SpeechSpeed            *float64 `json:"speech_speed,omitempty"`
+	VoiceMaxResponseTokens *int     `json:"voice_max_response_tokens,omitempty"`
+	VoiceInstructions      *string  `json:"voice_instructions,omitempty"`
 }

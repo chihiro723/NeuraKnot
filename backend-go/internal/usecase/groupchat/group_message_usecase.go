@@ -15,6 +15,7 @@ import (
 	"backend-go/internal/domain/groupchat"
 	"backend-go/internal/domain/service"
 	"backend-go/internal/infrastructure/external"
+	"backend-go/internal/usecase/usage"
 
 	"github.com/google/uuid"
 )
@@ -64,7 +65,7 @@ type GroupMessageUsecase struct {
 	memberRepo         groupchat.GroupMemberRepository
 	messageRepo        groupchat.GroupMessageRepository
 	mentionRepo        groupchat.MessageMentionRepository
-	chatSessionRepo    conversation.ChatSessionRepository
+	usageRecorder      *usage.Recorder
 	toolUsageRepo      conversation.ToolUsageRepository
 	aiRepo             ai.Repository
 	aiAgentServiceRepo service.AIAgentServiceRepository
@@ -78,7 +79,7 @@ func NewGroupMessageUsecase(
 	memberRepo groupchat.GroupMemberRepository,
 	messageRepo groupchat.GroupMessageRepository,
 	mentionRepo groupchat.MessageMentionRepository,
-	chatSessionRepo conversation.ChatSessionRepository,
+	usageRecorder *usage.Recorder,
 	toolUsageRepo conversation.ToolUsageRepository,
 	aiRepo ai.Repository,
 	aiAgentServiceRepo service.AIAgentServiceRepository,
@@ -90,7 +91,7 @@ func NewGroupMessageUsecase(
 		memberRepo:         memberRepo,
 		messageRepo:        messageRepo,
 		mentionRepo:        mentionRepo,
-		chatSessionRepo:    chatSessionRepo,
+		usageRecorder:      usageRecorder,
 		toolUsageRepo:      toolUsageRepo,
 		aiRepo:             aiRepo,
 		aiAgentServiceRepo: aiAgentServiceRepo,
@@ -119,6 +120,19 @@ type StreamEvent struct {
 	Data  interface{}
 }
 
+// EnsureMentionStreamAllowed はメンション型ストリーム送信を受け付けてよいか確認する。
+// SSE ヘッダー送信後はステータスコードを返せないため、ハンドラーはストリーム開始前に呼ぶ。
+func (uc *GroupMessageUsecase) EnsureMentionStreamAllowed(ctx context.Context, groupChatID uuid.UUID) error {
+	gc, err := uc.groupChatRepo.FindByID(ctx, groupChatID)
+	if err != nil {
+		return fmt.Errorf("failed to find group chat: %w", err)
+	}
+	if gc.IsPlaza {
+		return groupchat.ErrPlazaRequiresPlazaStream
+	}
+	return nil
+}
+
 // SendMessageStream はメッセージを送信してストリーミング応答を取得
 func (uc *GroupMessageUsecase) SendMessageStream(
 	ctx context.Context,
@@ -136,6 +150,9 @@ func (uc *GroupMessageUsecase) SendMessageStream(
 	// ユーザーが所有者か確認
 	if gc.UserID != input.UserID {
 		return errors.New("unauthorized: user does not own this group chat")
+	}
+	if gc.IsPlaza {
+		return groupchat.ErrPlazaRequiresPlazaStream
 	}
 
 	// 2. メンバーを取得
@@ -456,12 +473,18 @@ func (uc *GroupMessageUsecase) processMention(
 			"   - 会話の内容だけを返してください\n"+
 			"4. **簡潔に応答してください**\n"+
 			"   - 長い説明やツール提案は最小限にしてください\n"+
-			"   - 会話のテンポを大切にしてください",
+			"   - 会話のテンポを大切にしてください\n\n"+
+			"## 会話履歴の読み方（重要）\n"+
+			"- **assistant** の履歴は、あなた（%s）がこのルームで過去に送った発言だけです\n"+
+			"- **user** で「【名前%s】」とあるものは、**別のAIエージェント**の発言です。自分の発言と混同しないでください\n"+
+			"- ユーザーが「上の」「奴ら」「あいつら」などと他者を指すとき、それは直近の他参加者への指摘です。まだ発言していないターンでは、自分の過去回答の訂正ではなく、その指摘への応答をしてください",
 		membersStr,
 		mention.AIAgentName,
 		mention.MentionOrder,
 		previousAgentInfo,
 		mention.AIAgentName,
+		mention.AIAgentName,
+		OtherAIParticipantLabel,
 	)
 
 	// グループ共通のシステムプロンプトを追加
@@ -491,25 +514,12 @@ func (uc *GroupMessageUsecase) processMention(
 	log.Printf("Building messages from %d history items", len(history))
 
 	for _, msg := range history {
-		if msg.IsAIMessage() {
-			msgMap := map[string]interface{}{
-				"role":    "assistant",
-				"content": msg.Content,
-			}
-			if msg.SenderName != "" {
-				msgMap["name"] = sanitizeName(msg.SenderName)
-			}
-			messages = append(messages, msgMap)
-		} else {
-			msgMap := map[string]interface{}{
-				"role":    "user",
-				"content": msg.Content,
-			}
-			if msg.SenderName != "" {
-				msgMap["name"] = sanitizeName(msg.SenderName)
-			}
-			messages = append(messages, msgMap)
+		conv := ToGroupConversationMessage(msg, mention.AIAgentID)
+		msgMap := map[string]interface{}{
+			"role":    conv.Role,
+			"content": conv.Content,
 		}
+		messages = append(messages, msgMap)
 	}
 
 	// デバッグ: messagesの内容を出力
@@ -550,39 +560,11 @@ func (uc *GroupMessageUsecase) processMention(
 
 	log.Printf("Building conversationHistory from %d history messages", len(history))
 	for _, msg := range history {
-		convMsg := external.ConversationMessage{
-			Role:    "",
-			Content: msg.Content,
-			Name:    nil,
-		}
-
-		if msg.IsAIMessage() {
-			convMsg.Role = "assistant"
-			if msg.SenderName != "" {
-				sanitized := sanitizeName(msg.SenderName)
-				convMsg.Name = &sanitized
-			}
-		} else {
-			convMsg.Role = "user"
-			if msg.SenderName != "" {
-				sanitized := sanitizeName(msg.SenderName)
-				convMsg.Name = &sanitized
-			}
-		}
-
-		conversationHistory = append(conversationHistory, convMsg)
+		conversationHistory = append(conversationHistory, ToGroupConversationMessage(msg, mention.AIAgentID))
 	}
 
 	// 現在のユーザーメッセージを追加（LLMが何に対して応答すべきかを明確にする）
-	currentUserMsg := external.ConversationMessage{
-		Role:    "user",
-		Content: userMessage.Content,
-		Name:    nil,
-	}
-	if userMessage.SenderName != "" {
-		sanitized := sanitizeName(userMessage.SenderName)
-		currentUserMsg.Name = &sanitized
-	}
+	currentUserMsg := ToGroupConversationMessage(userMessage, mention.AIAgentID)
 	conversationHistory = append(conversationHistory, currentUserMsg)
 
 	// 会話履歴を最新の20件に制限（1対1チャットと同じ）
@@ -608,31 +590,19 @@ func (uc *GroupMessageUsecase) processMention(
 	}
 	log.Printf("===== End ConversationHistory =====")
 
-	// エージェントのシステムプロンプト（Persona + CustomSystemPrompt）を取得
-	agentSystemPrompt := agent.GetSystemPrompt()
+	// エージェントのシステムプロンプト + グループ会話指示（Python API に渡す）
+	agentSystemPrompt := agent.GetSystemPrompt() + "\n\n" + systemPromptContent
 
-	// Messageフィールドの構築
-	// 1番目のエージェント: ユーザーメッセージに直接応答
-	// 2番目以降: 直前のエージェントの発言に続けて応答
-	messagePrompt := "会話履歴を踏まえて、あなたのターンで応答してください。"
-	if mention.MentionOrder > 1 {
-		// 直前のエージェントの名前を取得
-		var previousAgentName string
-		for _, m := range allMentions {
-			if m.MentionOrder == mention.MentionOrder-1 {
-				previousAgentName = m.AIAgentName
-				break
-			}
-		}
-		if previousAgentName != "" {
-			messagePrompt = fmt.Sprintf("会話履歴の最後にある「%s」の発言に続けて、あなたのターンで応答してください。", previousAgentName)
-		}
-	}
+	messagePrompt := fmt.Sprintf(
+		"会話履歴の最後にあるユーザーからの最新の発言に、あなた（%s）として応答してください。ユーザーが他の参加者を指摘している場合は、自分の過去発言の訂正ではなく、その指摘に沿って応答してください。",
+		mention.AIAgentName,
+	)
 
 	log.Printf("===== Agent %s: Message Field =====", mention.AIAgentName)
 	log.Printf("%s", messagePrompt)
 	log.Printf("===== End Message Field =====")
 
+	agentName := mention.AIAgentName
 	streamReq := external.ChatRequest{
 		UserID:              gc.UserID.String(),
 		ConversationID:      userMessage.GroupChatID.String(),
@@ -645,6 +615,7 @@ func (uc *GroupMessageUsecase) processMention(
 			MaxTokens:          agent.MaxTokens,
 			Persona:            agent.PersonaType.String(),
 			CustomSystemPrompt: &agentSystemPrompt,
+			AgentName:          &agentName,
 		},
 		Services: serviceConfigs,
 	}
@@ -824,7 +795,7 @@ streamDone:
 			len(streamToolCalls),
 		)
 
-		if err := uc.chatSessionRepo.Save(ctx, chatSession); err != nil {
+		if err := uc.usageRecorder.RecordSessionUsage(ctx, chatSession); err != nil {
 			log.Printf("ERROR: failed to save chat session: %v", err)
 		} else {
 			log.Printf("SUCCESS: saved chat session (id=%s, tokens=%d)", chatSession.ID, chatSession.TokensTotal)

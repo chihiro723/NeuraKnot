@@ -105,6 +105,22 @@ definitions:
     required:
     - tier
     type: object
+  backend-go_internal_handler_http_request.CompleteClientInferenceRequest:
+    properties:
+      completion_tokens:
+        type: integer
+      content:
+        description: Content は生成された AI 応答本文
+        type: string
+      processing_time_ms:
+        description: ProcessingTimeMs は生成にかかった時間（任意）
+        type: integer
+      prompt_tokens:
+        description: PromptTokens / CompletionTokens は WebLLM が返す使用トークン数（任意）
+        type: integer
+    required:
+    - content
+    type: object
   backend-go_internal_handler_http_request.ConfirmForgotPasswordRequest:
     properties:
       confirmation_code:
@@ -136,6 +152,8 @@ definitions:
         type: string
       description:
         type: string
+      max_tokens:
+        type: integer
       model:
         type: string
       name:
@@ -145,17 +163,30 @@ definitions:
         type: string
       provider:
         type: string
+      realtime_voice:
+        type: string
       services:
         description: サービス設定
         items:
           $ref: '#/definitions/backend-go_internal_handler_http_request.ServiceConfigRequest'
         type: array
+      speech_speed:
+        type: number
       streaming_enabled:
         description: nilの場合はtrueがデフォルト
         type: boolean
       system_prompt:
         description: カスタムシステムプロンプト
         type: string
+      temperature:
+        type: number
+      voice_enabled:
+        description: 音声通話（OpenAI Realtime。テキストの provider とは独立）
+        type: boolean
+      voice_instructions:
+        type: string
+      voice_max_response_tokens:
+        type: integer
     required:
     - name
     type: object
@@ -266,6 +297,14 @@ definitions:
     required:
     - content
     type: object
+  backend-go_internal_handler_http_request.SendPlazaMessageRequest:
+    properties:
+      content:
+        maxLength: 10000
+        type: string
+    required:
+    - content
+    type: object
   backend-go_internal_handler_http_request.ServiceConfigRequest:
     properties:
       selected_tools:
@@ -323,6 +362,10 @@ definitions:
         type: string
       provider:
         type: string
+      realtime_voice:
+        type: string
+      speech_speed:
+        type: number
       streaming_enabled:
         type: boolean
       system_prompt:
@@ -331,6 +374,12 @@ definitions:
         type: number
       tools_enabled:
         type: boolean
+      voice_enabled:
+        type: boolean
+      voice_instructions:
+        type: string
+      voice_max_response_tokens:
+        type: integer
     type: object
   backend-go_internal_handler_http_request.UpdateGroupChatRequest:
     properties:
@@ -342,6 +391,44 @@ definitions:
         type: string
       system_prompt:
         type: string
+    type: object
+  backend-go_internal_handler_http_request.UpdatePlazaSettingsRequest:
+    properties:
+      auto_stop_turns:
+        example: 5
+        type: integer
+      energy:
+        example: normal
+        type: string
+      facilitator_persona:
+        example: entertainer
+        type: string
+      facilitator_presence:
+        example: normal
+        type: string
+      mode:
+        example: casual
+        type: string
+      speech_length:
+        example: natural
+        type: string
+      tempo:
+        example: normal
+        type: string
+      topic:
+        example: 冬休みの過ごし方
+        type: string
+      user_involvement:
+        example: sometimes
+        type: string
+    required:
+    - energy
+    - facilitator_persona
+    - facilitator_presence
+    - mode
+    - speech_length
+    - tempo
+    - user_involvement
     type: object
   backend-go_internal_handler_http_request.UpdateProfileRequest:
     properties:
@@ -422,6 +509,12 @@ definitions:
         type: string
       provider:
         type: string
+      realtime_voice:
+        type: string
+      speech_speed:
+        type: number
+      streaming_enabled:
+        type: boolean
       system_prompt:
         type: string
       temperature:
@@ -432,6 +525,12 @@ definitions:
         type: string
       user_id:
         type: string
+      voice_enabled:
+        type: boolean
+      voice_instructions:
+        type: string
+      voice_max_response_tokens:
+        type: integer
     type: object
   backend-go_internal_handler_http_response.AgentServiceResponse:
     properties:
@@ -494,6 +593,26 @@ definitions:
     properties:
       url:
         type: string
+    type: object
+  backend-go_internal_handler_http_response.ChatPinResponse:
+    properties:
+      chat_type:
+        description: '"direct" | "group"'
+        type: string
+      id:
+        type: string
+      pinned_at:
+        description: RFC3339
+        type: string
+      target_id:
+        type: string
+    type: object
+  backend-go_internal_handler_http_response.ChatPinsResponse:
+    properties:
+      pins:
+        items:
+          $ref: '#/definitions/backend-go_internal_handler_http_response.ChatPinResponse'
+        type: array
     type: object
   backend-go_internal_handler_http_response.CheckoutSessionResponse:
     properties:
@@ -589,6 +708,8 @@ definitions:
         type: string
       is_active:
         type: boolean
+      is_plaza:
+        type: boolean
       last_message:
         $ref: '#/definitions/backend-go_internal_handler_http_response.LastMessageResponse'
       last_message_at:
@@ -633,6 +754,8 @@ definitions:
         type: string
       id:
         type: string
+      is_online:
+        type: boolean
       joined_at:
         type: string
     type: object
@@ -822,8 +945,15 @@ definitions:
     properties:
       completion:
         type: integer
+      model:
+        type: string
       prompt:
         type: integer
+      provider:
+        description: |-
+          Provider / Model は使用した LLM。コスト記録時の単価参照に使う。
+          Python 側が返さない場合に備え、ハンドラ側でフォールバックする。
+        type: string
       total:
         type: integer
     type: object
@@ -857,6 +987,10 @@ definitions:
     type: object
   backend-go_internal_handler_http_response.TokensByModelResponse:
     properties:
+      avg_completion_cost_per_1m:
+        type: number
+      avg_prompt_cost_per_1m:
+        type: number
       completion_tokens:
         type: integer
       estimated_cost_usd:
@@ -973,6 +1107,53 @@ definitions:
       users:
         items:
           $ref: '#/definitions/backend-go_internal_handler_http_response.UserResponse'
+        type: array
+    type: object
+  internal_handler_http.PlazaMembersResponse:
+    properties:
+      members:
+        items:
+          $ref: '#/definitions/backend-go_internal_handler_http_response.GroupMemberResponse'
+        type: array
+    type: object
+  internal_handler_http.PlazaResponse:
+    properties:
+      plaza:
+        $ref: '#/definitions/backend-go_internal_handler_http_response.GroupChatResponse'
+    type: object
+  internal_handler_http.PlazaSettingsResponse:
+    properties:
+      auto_stop_turns:
+        type: integer
+      energy:
+        type: string
+      facilitator_persona:
+        type: string
+      facilitator_presence:
+        type: string
+      mode:
+        type: string
+      speech_length:
+        type: string
+      tempo:
+        type: string
+      topic:
+        type: string
+      user_involvement:
+        type: string
+    type: object
+  internal_handler_http.PlazaTopicBreakResponse:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+    type: object
+  internal_handler_http.PlazaTopicBreaksResponse:
+    properties:
+      topic_breaks:
+        items:
+          $ref: '#/definitions/internal_handler_http.PlazaTopicBreakResponse'
         type: array
     type: object
 host: localhost:8080
@@ -1542,6 +1723,150 @@ paths:
       summary: AI Agentサービス更新
       tags:
       - AI Agent
+  /api/v1/ai-agents/{id}/voice-call/webrtc:
+    post:
+      consumes:
+      - text/plain
+      parameters:
+      - description: Agent ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: SDP answer
+          schema:
+            type: string
+      security:
+      - BearerAuth: []
+      summary: エージェント音声通話（WebRTC SDP シグナリング）
+      tags:
+      - AI Agent
+  /api/v1/chat-pins:
+    get:
+      consumes:
+      - application/json
+      description: ログインユーザーがピン留めしているチャット（1対1／グループ）の一覧を取得します。並びは pinned_at DESC（新しくピンしたものほど上）。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 取得成功
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ChatPinsResponse'
+        "401":
+          description: 認証エラー
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+        "500":
+          description: サーバーエラー
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: チャットピン一覧取得
+      tags:
+      - ChatPin
+  /api/v1/chat-pins/{chat_type}/{target_id}:
+    delete:
+      consumes:
+      - application/json
+      description: 指定のチャットのピン留めを解除します。ピン留めされていない場合も 200 を返します（冪等）。
+      parameters:
+      - description: チャット種別
+        enum:
+        - direct
+        - group
+        in: path
+        name: chat_type
+        required: true
+        type: string
+      - description: ピン対象のID
+        in: path
+        name: target_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: ピン解除成功
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: バリデーションエラー
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+        "401":
+          description: 認証エラー
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+        "500":
+          description: サーバーエラー
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: チャットピン解除
+      tags:
+      - ChatPin
+    put:
+      consumes:
+      - application/json
+      description: 指定のチャットをピン留めします。既にピン留め済みの場合も 200 を返します（冪等）。
+      parameters:
+      - description: チャット種別
+        enum:
+        - direct
+        - group
+        in: path
+        name: chat_type
+        required: true
+        type: string
+      - description: ピン対象のID（direct の場合は ai_agent_id、group の場合は group_chat_id）
+        in: path
+        name: target_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: ピン留め成功
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: バリデーションエラー
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+        "401":
+          description: 認証エラー
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+        "403":
+          description: 権限エラー
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+        "404":
+          description: 対象が見つかりません
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+        "500":
+          description: サーバーエラー
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: チャットピン留め
+      tags:
+      - ChatPin
   /api/v1/conversations:
     get:
       consumes:
@@ -1732,6 +2057,47 @@ paths:
       security:
       - BearerAuth: []
       summary: メッセージ送信
+      tags:
+      - Chat
+  /api/v1/conversations/{id}/messages/complete:
+    post:
+      consumes:
+      - application/json
+      description: ブラウザ(WebLLM)で生成された AI 応答を DB に保存します（ローカル推論はコスト$0）
+      parameters:
+      - description: 会話ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 生成された応答
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend-go_internal_handler_http_request.CompleteClientInferenceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 保存成功
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.MessageResponse'
+        "400":
+          description: バリデーションエラー
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+        "401":
+          description: 認証エラー
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+        "500":
+          description: サーバーエラー
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: クライアント推論結果の保存
       tags:
       - Chat
   /api/v1/conversations/{id}/suggested-questions:
@@ -2308,6 +2674,151 @@ paths:
       summary: グループチャットの質問候補を生成
       tags:
       - group-chats
+  /api/v1/plaza:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler_http.PlazaResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場を取得（未作成なら作成・メンバー同期）
+      tags:
+      - Plaza
+  /api/v1/plaza/members/{memberId}/attendance:
+    patch:
+      description: 出席状態を反転し、オンライン左・オフライン右になるよう表示順を再採番する
+      parameters:
+      - description: 広場メンバーID（group_chat_members.id）
+        in: path
+        name: memberId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler_http.PlazaMembersResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場メンバーの出席状態を切り替え
+      tags:
+      - Plaza
+  /api/v1/plaza/messages/stream:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        発言を保存し、司会が1発言ごとにオンラインのゲスト（または司会自身）から次の話し手を決めて、
+        クライアントが接続を切る（停止する）まで会話を続ける。
+        イベント: user_message_saved, turn_start, turn_chunk, turn_complete, turn_failed, conversation_end, error
+      parameters:
+      - description: 発言内容
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend-go_internal_handler_http_request.SendPlazaMessageRequest'
+      produces:
+      - text/event-stream
+      responses:
+        "200":
+          description: ストリーミング成功
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場に発言（ストリーミング）
+      tags:
+      - Plaza
+  /api/v1/plaza/settings:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler_http.PlazaSettingsResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場の会話設定を取得
+      tags:
+      - Plaza
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 会話設定（全項目）
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend-go_internal_handler_http_request.UpdatePlazaSettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler_http.PlazaSettingsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場の会話設定を更新
+      tags:
+      - Plaza
+  /api/v1/plaza/topic-breaks:
+    get:
+      description: ログ上に「ここから新しい話題」の線を描くための区切り（古い順、直近50件）
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler_http.PlazaTopicBreaksResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場の話題の区切り一覧
+      tags:
+      - Plaza
+    post:
+      description: |-
+        区切りより前の発言はログに残したまま、司会とゲストには見せないようにする。
+        区切りの後にまだ発言がなければ、新しく作らず直前の区切りを返す
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler_http.PlazaTopicBreakResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場で新しい話題を始める
+      tags:
+      - Plaza
   /api/v1/prompts/enhance:
     post:
       consumes:

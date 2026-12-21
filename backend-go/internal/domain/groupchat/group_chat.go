@@ -14,15 +14,29 @@ type GroupChat struct {
 	Name          string
 	Description   string
 	IconURL       string
-	SystemPrompt  string     // グループ共通のシステムプロンプト
+	SystemPrompt  string // グループ共通のシステムプロンプト
 	MessageCount  int
 	LastMessageAt *time.Time
 	IsActive      bool
+	IsPlaza       bool // ユーザーごとの「広場」専用ルーム（1ユーザー1件）
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
 	// 関連データ（リレーション）
 	Members     []*GroupMember
 	LastMessage *GroupMessage // 最後のメッセージ（リスト表示用）
+}
+
+// PlazaDescription は広場グループの既定説明
+const PlazaDescription = "オンラインのエージェントから司会がゲストを選んで進行します"
+
+// NewPlazaGroupChat はユーザーの広場用グループを作成
+func NewPlazaGroupChat(userID uuid.UUID) (*GroupChat, error) {
+	gc, err := NewGroupChat(userID, "広場", PlazaDescription)
+	if err != nil {
+		return nil, err
+	}
+	gc.IsPlaza = true
+	return gc, nil
 }
 
 // NewGroupChat は新しいグループチャットを作成

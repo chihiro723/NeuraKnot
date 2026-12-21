@@ -2,7 +2,6 @@ package http
 
 import (
 	"backend-go/internal/crypto"
-	"backend-go/internal/domain/analytics"
 	"backend-go/internal/domain/service"
 	"backend-go/internal/domain/user"
 	"backend-go/internal/handler/http/middleware"
@@ -16,9 +15,16 @@ import (
 	analyticsusecase "backend-go/internal/usecase/analytics"
 	billingusecase "backend-go/internal/usecase/billing"
 	chatusecase "backend-go/internal/usecase/chat"
+	chatpinusecase "backend-go/internal/usecase/chatpin"
 	groupchatusecase "backend-go/internal/usecase/groupchat"
+	plazausecase "backend-go/internal/usecase/plaza"
+	llmmodelusecase "backend-go/internal/usecase/llmmodel"
+	llmpricingusecase "backend-go/internal/usecase/llmpricing"
 	serviceusecase "backend-go/internal/usecase/service"
+	"backend-go/internal/usecase/usage"
 	userusecase "backend-go/internal/usecase/user"
+	voiceusecase "backend-go/internal/usecase/voice"
+	"backend-go/pkg/money"
 	"log"
 	"net/http"
 	"os"
@@ -106,6 +112,11 @@ func NewRouter(cfg *config.Config, db *database.Connection) *Router {
 	chatSessionRepo := persistence.NewChatSessionRepository(db.DB)
 	aiClient := external.NewAIClient(cfg.AIService.URL, time.Duration(cfg.AIService.Timeout)*time.Second)
 
+	// 使用量・コスト記録の単一経路（チャット/グループ/補助利用すべてここを通す）
+	llmPricingRepo := persistence.NewLLMPricingRepository(db.DB)
+	tokenUsageRepo := persistence.NewTokenUsageRepository(db.DB)
+	usageRecorder := usage.NewRecorder(llmPricingRepo, chatSessionRepo, tokenUsageRepo)
+
 	// 暗号化サービスの初期化
 	var encryption *crypto.EncryptionService
 	if cfg.Security.EncryptionMasterKey != "" {
@@ -129,29 +140,44 @@ func NewRouter(cfg *config.Config, db *database.Connection) *Router {
 		serviceHandler = NewServiceHandler(serviceUsecase)
 	}
 
+	// ChatPin（ピン留め機能）の依存関係
+	// エージェント／グループ削除時の掃除にも使うので、AI／GroupChat ユースケースより先に初期化する
+	chatPinRepo := persistence.NewChatPinRepository(db.DB)
+
+	// LLMモデルレジストリ・単価マスタ関連の依存関係
+	llmModelRepo := persistence.NewLLMModelRepository(db.DB)
+	llmModelUsecase := llmmodelusecase.NewUsecase(llmModelRepo)
+	llmPricingUsecase := llmpricingusecase.NewUsecase(llmPricingRepo, llmModelRepo)
+	llmModelHandler := NewLLMModelHandler(llmModelUsecase, llmPricingUsecase)
+	llmPricingHandler := NewLLMPricingHandler(llmPricingUsecase)
+
+	// GroupChat リポジトリ（広場・グループで共有）
+	groupChatRepo := persistence.NewGroupChatRepository(db.DB)
+	groupMemberRepo := persistence.NewGroupMemberRepository(db.DB)
+
+	groupMessageRepo := persistence.NewGroupMessageRepository(db.DB, toolUsageRepo)
+
+	plazaUsecase := plazausecase.NewUsecase(groupChatRepo, groupMemberRepo, aiAgentRepo)
+
 	// AI関連のユースケースとハンドラー
-	agentUsecase := aiusecase.NewAgentUsecase(aiAgentRepo, s3Client)
-	chatUsecase := chatusecase.NewChatUsecase(aiAgentRepo, conversationRepo, messageRepo, toolUsageRepo, chatSessionRepo, aiAgentServiceRepo, serviceConfigRepo, userRepo, aiClient)
+	agentUsecase := aiusecase.NewAgentUsecase(aiAgentRepo, s3Client, chatPinRepo, llmModelUsecase, plazaUsecase)
+	chatUsecase := chatusecase.NewChatUsecase(aiAgentRepo, conversationRepo, messageRepo, toolUsageRepo, usageRecorder, aiAgentServiceRepo, serviceConfigRepo, userRepo, aiClient, llmModelUsecase)
 
 	aiAgentHandler := NewAIAgentHandler(agentUsecase, serviceUsecase, aiAgentServiceRepo)
-	chatHandler := NewChatHandler(chatUsecase, cfg.AIService.URL, db.DB)
+	chatHandler := NewChatHandler(chatUsecase, cfg.AIService.URL, usageRecorder)
 
 	// Prompt関連のハンドラー
 	promptHandler := NewPromptHandler(cfg.AIService.URL)
 
 	// Analytics関連のハンドラー
-	llmPricingRepo := persistence.NewLLMPricingRepository(db.DB)
-	pricingService := analytics.NewPricingService(llmPricingRepo)
-	analyticsRepo := persistence.NewAnalyticsRepository(db.DB, pricingService)
+	analyticsRepo := persistence.NewAnalyticsRepository(db.DB)
 	analyticsUsecase := analyticsusecase.NewAnalyticsUsecase(analyticsRepo)
 	analyticsHandler := NewAnalyticsHandler(analyticsUsecase)
 
 	// Billing関連のハンドラー
-	tokenUsageRepo := persistence.NewTokenUsageRepository(db.DB)
 	stripeClient := external.NewStripeClient(cfg.Stripe.SecretKey)
 	billingUsecase := billingusecase.NewBillingUseCase(
 		tokenUsageRepo,
-		llmPricingRepo,
 		userRepo,
 		stripeClient,
 		db.DB,
@@ -161,24 +187,38 @@ func NewRouter(cfg *config.Config, db *database.Connection) *Router {
 	)
 	billingHandler := NewBillingHandler(billingUsecase)
 
+	// 広場の会話はターンごとに利用上限を確認するため Billing の後に作る
+	plazaSettingsRepo := persistence.NewPlazaSettingsRepository(db.DB)
+	plazaTopicBreakRepo := persistence.NewPlazaTopicBreakRepository(db.DB)
+	plazaConversationUsecase := plazausecase.NewConversationUsecase(groupChatRepo, groupMemberRepo, groupMessageRepo, plazaSettingsRepo, plazaTopicBreakRepo, aiAgentRepo, usageRecorder, billingUsecase, aiClient)
+	plazaSettingsUsecase := plazausecase.NewSettingsUsecase(groupChatRepo, plazaSettingsRepo)
+	plazaTopicUsecase := plazausecase.NewTopicUsecase(groupChatRepo, groupMessageRepo, plazaTopicBreakRepo)
+	plazaHandler := NewPlazaHandler(plazaUsecase, plazaConversationUsecase, plazaSettingsUsecase, plazaTopicUsecase)
+
 	// Webhook関連のハンドラー
 	simpleLogger := NewSimpleLogger() // シンプルなロガーを作成
 	webhookHandler := NewWebhookHandler(billingUsecase, userRepo, cfg.Stripe.WebhookSecret, cfg, simpleLogger)
 
 	// GroupChat関連のハンドラー
-	groupChatRepo := persistence.NewGroupChatRepository(db.DB)
-	groupMemberRepo := persistence.NewGroupMemberRepository(db.DB)
-	groupMessageRepo := persistence.NewGroupMessageRepository(db.DB, toolUsageRepo)
 	messageMentionRepo := persistence.NewMessageMentionRepository(db.DB)
-	groupChatUsecase := groupchatusecase.NewGroupChatUsecase(groupChatRepo, groupMemberRepo, s3Client)
-	groupMessageUsecase := groupchatusecase.NewGroupMessageUsecase(groupChatRepo, groupMemberRepo, groupMessageRepo, messageMentionRepo, chatSessionRepo, toolUsageRepo, aiAgentRepo, aiAgentServiceRepo, serviceConfigRepo, aiClient)
-	groupChatHandler := NewGroupChatHandler(groupChatUsecase, groupMessageUsecase, cfg.AIService.URL, db.DB)
+	groupChatUsecase := groupchatusecase.NewGroupChatUsecase(groupChatRepo, groupMemberRepo, s3Client, chatPinRepo)
+	groupMessageUsecase := groupchatusecase.NewGroupMessageUsecase(groupChatRepo, groupMemberRepo, groupMessageRepo, messageMentionRepo, usageRecorder, toolUsageRepo, aiAgentRepo, aiAgentServiceRepo, serviceConfigRepo, aiClient)
+	groupChatHandler := NewGroupChatHandler(groupChatUsecase, groupMessageUsecase, cfg.AIService.URL, usageRecorder)
+
+	// ChatPin 関連のハンドラー
+	chatPinUsecase := chatpinusecase.NewChatPinUsecase(chatPinRepo, aiAgentRepo, groupChatRepo)
+	chatPinHandler := NewChatPinHandler(chatPinUsecase)
 
 	// Upload関連のハンドラー
 	uploadHandler := NewUploadHandler(userService, agentUsecase, groupChatUsecase, s3Client)
 
+	// 音声通話（OpenAI Realtime / WebRTC）
+	openaiRealtime := external.NewOpenAIRealtimeClient(cfg.OpenAI.APIKey)
+	voiceCallUsecase := voiceusecase.NewVoiceCallUsecase(aiAgentRepo, openaiRealtime, &cfg.OpenAI)
+	voiceCallHandler := NewVoiceCallHandler(voiceCallUsecase)
+
 	// ルートを設定
-	setupRoutes(engine, userHandler, aiAgentHandler, chatHandler, serviceHandler, promptHandler, analyticsHandler, billingHandler, groupChatHandler, uploadHandler, webhookHandler, authService)
+	setupRoutes(engine, userHandler, aiAgentHandler, voiceCallHandler, chatHandler, serviceHandler, promptHandler, analyticsHandler, llmModelHandler, llmPricingHandler, billingHandler, plazaHandler, groupChatHandler, chatPinHandler, uploadHandler, webhookHandler, authService)
 
 	return &Router{
 		engine: engine,
@@ -186,7 +226,7 @@ func NewRouter(cfg *config.Config, db *database.Connection) *Router {
 }
 
 // setupRoutes ルートを設定
-func setupRoutes(engine *gin.Engine, userHandler *UserHandler, aiAgentHandler *AIAgentHandler, chatHandler *ChatHandler, serviceHandler *ServiceHandler, promptHandler *PromptHandler, analyticsHandler *AnalyticsHandler, billingHandler *BillingHandler, groupChatHandler *GroupChatHandler, uploadHandler *UploadHandler, webhookHandler *WebhookHandler, authService user.AuthService) {
+func setupRoutes(engine *gin.Engine, userHandler *UserHandler, aiAgentHandler *AIAgentHandler, voiceCallHandler *VoiceCallHandler, chatHandler *ChatHandler, serviceHandler *ServiceHandler, promptHandler *PromptHandler, analyticsHandler *AnalyticsHandler, llmModelHandler *LLMModelHandler, llmPricingHandler *LLMPricingHandler, billingHandler *BillingHandler, plazaHandler *PlazaHandler, groupChatHandler *GroupChatHandler, chatPinHandler *ChatPinHandler, uploadHandler *UploadHandler, webhookHandler *WebhookHandler, authService user.AuthService) {
 	// ヘルスチェック（ALB用に/api/healthも追加）
 	engine.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
@@ -241,6 +281,7 @@ func setupRoutes(engine *gin.Engine, userHandler *UserHandler, aiAgentHandler *A
 			aiAgents.POST("/:id/services", aiAgentHandler.AddAgentService)
 			aiAgents.PUT("/:id/services/:service_id", aiAgentHandler.UpdateAgentService)
 			aiAgents.DELETE("/:id/services/:service_id", aiAgentHandler.DeleteAgentService)
+			aiAgents.POST("/:id/voice-call/webrtc", voiceCallHandler.StartWebRTCVoiceCall)
 		}
 
 		// チャット関連（認証必要）
@@ -249,7 +290,8 @@ func setupRoutes(engine *gin.Engine, userHandler *UserHandler, aiAgentHandler *A
 		{
 			conversations.GET("", chatHandler.ListConversations)
 			conversations.POST("", chatHandler.GetOrCreateConversation)
-			conversations.POST("/:id/messages", chatHandler.SendMessage) // ストリーミングも自動対応
+			conversations.POST("/:id/messages", chatHandler.SendMessage) // ストリーミング/クライアント推論も自動対応
+			conversations.POST("/:id/messages/complete", chatHandler.CompleteClientInference) // ブラウザ(WebLLM)推論結果の保存
 			conversations.GET("/:id/messages", chatHandler.GetMessages)
 			conversations.GET("/:id/suggested-questions", chatHandler.GenerateSuggestedQuestions)
 			conversations.PATCH("/:conversation_id/messages/:message_id/tools/positions", chatHandler.UpdateToolPositions)
@@ -289,6 +331,46 @@ func setupRoutes(engine *gin.Engine, userHandler *UserHandler, aiAgentHandler *A
 			analyticsRoutes.GET("", analyticsHandler.GetUserAnalytics)
 		}
 
+		// LLMモデル関連（認証必要）
+		llmModels := v1.Group("/llm-models")
+		llmModels.Use(authMiddleware.RequireAuth())
+		{
+			llmModels.GET("", llmModelHandler.ListModels)
+		}
+
+		// 管理用 LLMモデル操作（暫定: 認証のみ）
+		adminLLMModels := v1.Group("/admin/llm-models")
+		adminLLMModels.Use(authMiddleware.RequireAuth())
+		{
+			adminLLMModels.POST("", llmModelHandler.CreateModel)
+			adminLLMModels.PATCH("/:id", llmModelHandler.UpdateModel)
+			adminLLMModels.PATCH("/:id/enabled", llmModelHandler.UpdateModelEnabled)
+			adminLLMModels.DELETE("/:id", llmModelHandler.DeleteModel)
+		}
+
+		// LLM単価（認証ユーザー向け: 現行単価一覧）
+		llmPricing := v1.Group("/llm-pricing")
+		llmPricing.Use(authMiddleware.RequireAuth())
+		{
+			llmPricing.GET("", llmPricingHandler.ListCurrentPricing)
+		}
+
+		// 管理用 LLM単価操作（暫定: 認証のみ）
+		adminLLMPricing := v1.Group("/admin/llm-pricing")
+		adminLLMPricing.Use(authMiddleware.RequireAuth())
+		{
+			adminLLMPricing.POST("", llmPricingHandler.CreatePricing)
+			adminLLMPricing.POST("/:id/revise", llmPricingHandler.RevisePricing)
+			adminLLMPricing.GET("/history", llmPricingHandler.GetPricingHistory)
+			adminLLMPricing.PATCH("/:id/deactivate", llmPricingHandler.DeactivatePricing)
+		}
+
+		// 為替レート（USD→JPY）の正本。フロントの表示換算はこの値を参照する
+		// （backend-go/pkg/money を単一の真実源とし、定数の二重管理を避ける）。
+		v1.GET("/exchange-rate", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{"usd_to_jpy_rate": money.USDToJPYRate})
+		})
+
 		// 課金・サブスクリプション関連
 		// 公開エンドポイント（認証不要）
 		v1.GET("/billing/tiers", billingHandler.GetTierLimits)
@@ -303,6 +385,19 @@ func setupRoutes(engine *gin.Engine, userHandler *UserHandler, aiAgentHandler *A
 			billingRoutes.POST("/subscription/cancel", billingHandler.CancelSubscription)
 			billingRoutes.GET("/usage", billingHandler.GetCurrentUsage)
 			billingRoutes.GET("/check-limit", billingHandler.CheckTokenLimit)
+		}
+
+		// 広場（認証必要）
+		plazaRoutes := v1.Group("/plaza")
+		plazaRoutes.Use(authMiddleware.RequireAuth())
+		{
+			plazaRoutes.GET("", plazaHandler.GetPlaza)
+			plazaRoutes.GET("/settings", plazaHandler.GetSettings)
+			plazaRoutes.PUT("/settings", plazaHandler.UpdateSettings)
+			plazaRoutes.GET("/topic-breaks", plazaHandler.ListTopicBreaks)
+			plazaRoutes.POST("/topic-breaks", plazaHandler.StartNewTopic)
+			plazaRoutes.PATCH("/members/:memberId/attendance", plazaHandler.ToggleMemberAttendance)
+			plazaRoutes.POST("/messages/stream", plazaHandler.SendMessageStream)
 		}
 
 		// グループチャット関連（認証必要）
@@ -322,6 +417,15 @@ func setupRoutes(engine *gin.Engine, userHandler *UserHandler, aiAgentHandler *A
 			groupChats.POST("/:id/messages/:msg_id/cancel", groupChatHandler.CancelMessage)
 			groupChats.GET("/:id/messages", groupChatHandler.GetMessages)
 			groupChats.GET("/:id/suggested-questions", groupChatHandler.GenerateSuggestedQuestions)
+		}
+
+		// チャットピン関連（認証必要）
+		chatPins := v1.Group("/chat-pins")
+		chatPins.Use(authMiddleware.RequireAuth())
+		{
+			chatPins.GET("", chatPinHandler.ListPins)
+			chatPins.PUT("/:chat_type/:target_id", chatPinHandler.Pin)
+			chatPins.DELETE("/:chat_type/:target_id", chatPinHandler.Unpin)
 		}
 
 		// アップロード関連（認証必要）

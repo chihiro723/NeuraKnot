@@ -27,6 +27,10 @@ export interface SelectedChat {
   personality_preset?: string
   member_count?: number
   description?: string
+  // AI エージェントの LLM 設定（1対1 AI チャットのみ）。
+  // provider が 'webllm' の場合はブラウザローカル(WebLLM)で推論する。
+  provider?: string
+  model?: string
   members?: Array<{
     id: string
     name: string
@@ -59,6 +63,9 @@ export interface FriendData {
   last_message?: string
   last_message_at?: string
   unread_count?: number
+  /** AI エージェントのみ（音声通話ボタン用） */
+  provider?: string
+  voice_enabled?: boolean
 }
 
 // 会話データの型定義（グループも含む）
@@ -87,6 +94,8 @@ export interface ConversationData {
     sender_type: 'user' | 'ai'
     sender_name?: string
   } | null
+  isPinned?: boolean
+  pinnedAt?: string | null
 }
 
 // ツール使用履歴の型定義（DBから取得したデータ）

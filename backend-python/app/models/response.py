@@ -11,6 +11,9 @@ class TokenUsage(BaseModel):
     prompt: int
     completion: int
     total: int
+    # 使用した LLM（コスト記録時の単価参照に使う）。後方互換のため任意。
+    provider: Optional[str] = None
+    model: Optional[str] = None
 
 
 class ToolCall(BaseModel):
@@ -102,6 +105,13 @@ class EnhancePromptResponse(BaseModel):
     """プロンプト強化レスポンス"""
     enhanced_prompt: str
     metadata: Optional[Dict[str, Any]] = None
+
+
+class PlazaNextTurnResponse(BaseModel):
+    """司会が決めた次の話し手"""
+    next_speaker: str  # エージェントID または "facilitator"
+    intent: str  # その話し手に期待する役回り（進行メモ。発言には直接出さない）
+    token_usage: Optional[TokenUsage] = None
 
 
 class SuggestQuestionsResponse(BaseModel):

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"backend-go/internal/domain/chatpin"
 	"backend-go/internal/domain/groupchat"
 
 	"github.com/google/uuid"
@@ -20,18 +21,22 @@ type GroupChatUsecase struct {
 	groupChatRepo groupchat.GroupChatRepository
 	memberRepo    groupchat.GroupMemberRepository
 	s3Client      S3Client
+	chatPinRepo   chatpin.Repository
 }
 
 // NewGroupChatUsecase はグループチャットユースケースを作成
+// chatPinRepo は nil 可（ピン機能を無効化したい環境用の保険）
 func NewGroupChatUsecase(
 	groupChatRepo groupchat.GroupChatRepository,
 	memberRepo groupchat.GroupMemberRepository,
 	s3Client S3Client,
+	chatPinRepo chatpin.Repository,
 ) *GroupChatUsecase {
 	return &GroupChatUsecase{
 		groupChatRepo: groupChatRepo,
 		memberRepo:    memberRepo,
 		s3Client:      s3Client,
+		chatPinRepo:   chatPinRepo,
 	}
 }
 
@@ -150,6 +155,9 @@ func (uc *GroupChatUsecase) UpdateGroupChat(ctx context.Context, input UpdateGro
 	if gc.UserID != input.UserID {
 		return nil, errors.New("unauthorized: user does not own this group chat")
 	}
+	if gc.IsPlaza {
+		return nil, errors.New("plaza group cannot be updated")
+	}
 
 	// 更新
 	if err := gc.Update(input.Name, input.Description, input.IconURL, input.SystemPrompt); err != nil {
@@ -174,6 +182,9 @@ func (uc *GroupChatUsecase) DeleteGroupChat(ctx context.Context, userID, groupCh
 	if gc.UserID != userID {
 		return errors.New("unauthorized: user does not own this group chat")
 	}
+	if gc.IsPlaza {
+		return errors.New("plaza group cannot be deleted")
+	}
 
 	// アイコンがあればS3から削除
 	if gc.IconURL != "" {
@@ -186,6 +197,14 @@ func (uc *GroupChatUsecase) DeleteGroupChat(ctx context.Context, userID, groupCh
 	// 削除
 	if err := uc.groupChatRepo.Delete(ctx, groupChatID); err != nil {
 		return fmt.Errorf("failed to delete group chat: %w", err)
+	}
+
+	// 関連するピンを掃除（失敗してもユーザー操作の結果には影響させない）
+	// user_chat_pins には FK を張っていないため、DB レベルの CASCADE は効かない
+	if uc.chatPinRepo != nil {
+		if err := uc.chatPinRepo.DeleteByTarget(ctx, chatpin.ChatTypeGroup, groupChatID); err != nil {
+			fmt.Printf("failed to delete group chat pins: %v\n", err)
+		}
 	}
 
 	return nil
@@ -201,6 +220,9 @@ func (uc *GroupChatUsecase) AddMember(ctx context.Context, userID, groupChatID, 
 	// ユーザーが所有者か確認
 	if gc.UserID != userID {
 		return nil, errors.New("unauthorized: user does not own this group chat")
+	}
+	if gc.IsPlaza {
+		return nil, errors.New("plaza members are synced automatically")
 	}
 
 	// 既に存在するかチェック
@@ -241,6 +263,9 @@ func (uc *GroupChatUsecase) RemoveMember(ctx context.Context, userID, groupChatI
 	// ユーザーが所有者か確認
 	if gc.UserID != userID {
 		return errors.New("unauthorized: user does not own this group chat")
+	}
+	if gc.IsPlaza {
+		return errors.New("plaza members are synced automatically")
 	}
 
 	// メンバーを取得
@@ -288,6 +313,9 @@ func (uc *GroupChatUsecase) ReorderMembers(ctx context.Context, input ReorderMem
 	// ユーザーが所有者か確認
 	if gc.UserID != input.UserID {
 		return errors.New("unauthorized: user does not own this group chat")
+	}
+	if gc.IsPlaza {
+		return errors.New("plaza member order is managed by attendance")
 	}
 
 	// 順序を更新

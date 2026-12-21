@@ -14,7 +14,12 @@ type SenderType string
 const (
 	SenderTypeUser SenderType = "user"
 	SenderTypeAI   SenderType = "ai"
+	// SenderTypeFacilitator は広場の司会。送信者エンティティを持たないため SenderID は uuid.Nil
+	SenderTypeFacilitator SenderType = "facilitator"
 )
+
+// FacilitatorDisplayName は司会メッセージの表示名
+const FacilitatorDisplayName = "司会"
 
 // ParseSenderType は文字列をSenderTypeに変換
 func ParseSenderType(s string) (SenderType, error) {
@@ -23,6 +28,8 @@ func ParseSenderType(s string) (SenderType, error) {
 		return SenderTypeUser, nil
 	case "ai":
 		return SenderTypeAI, nil
+	case "facilitator":
+		return SenderTypeFacilitator, nil
 	default:
 		return "", errors.New("invalid sender type")
 	}
@@ -105,6 +112,28 @@ func NewAIMessage(groupChatID, aiAgentID uuid.UUID, content string, parentMessag
 	}, nil
 }
 
+// NewFacilitatorMessage は広場の司会メッセージを作成
+func NewFacilitatorMessage(groupChatID uuid.UUID, content string, parentMessageID *uuid.UUID) (*GroupMessage, error) {
+	if groupChatID == uuid.Nil {
+		return nil, errors.New("group chat ID is required")
+	}
+	if content == "" {
+		return nil, errors.New("content is required")
+	}
+
+	return &GroupMessage{
+		ID:               uuid.New(),
+		GroupChatID:      groupChatID,
+		SenderType:       SenderTypeFacilitator,
+		SenderID:         uuid.Nil,
+		Content:          content,
+		ParentMessageID:  parentMessageID,
+		ProcessingStatus: ProcessingStatusCompleted,
+		CreatedAt:        time.Now(),
+		SenderName:       FacilitatorDisplayName,
+	}, nil
+}
+
 // UpdateProcessingStatus は処理状態を更新
 func (m *GroupMessage) UpdateProcessingStatus(status ProcessingStatus) {
 	m.ProcessingStatus = status
@@ -120,18 +149,29 @@ func (m *GroupMessage) IsAIMessage() bool {
 	return m.SenderType == SenderTypeAI
 }
 
+// IsFacilitatorMessage は司会メッセージかどうかを判定
+func (m *GroupMessage) IsFacilitatorMessage() bool {
+	return m.SenderType == SenderTypeFacilitator
+}
+
 // Validate はメッセージのバリデーション
 func (m *GroupMessage) Validate() error {
 	if m.GroupChatID == uuid.Nil {
 		return errors.New("group chat ID is required")
 	}
-	if m.SenderID == uuid.Nil {
-		return errors.New("sender ID is required")
-	}
 	if m.Content == "" {
 		return errors.New("content is required")
 	}
-	if m.SenderType != SenderTypeUser && m.SenderType != SenderTypeAI {
+	switch m.SenderType {
+	case SenderTypeUser, SenderTypeAI:
+		if m.SenderID == uuid.Nil {
+			return errors.New("sender ID is required")
+		}
+	case SenderTypeFacilitator:
+		if m.SenderID != uuid.Nil {
+			return errors.New("facilitator message must not have sender ID")
+		}
+	default:
 		return errors.New("invalid sender type")
 	}
 	return nil

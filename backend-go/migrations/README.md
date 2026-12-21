@@ -18,6 +18,8 @@ migrations/
 ├── 000002_add_billing_system.down.sql    # 課金システム削除
 ├── 000003_seed_llm_pricing.up.sql        # LLM料金データ投入
 ├── 000003_seed_llm_pricing.down.sql      # LLM料金データ削除
+├── 000013_add_agent_voice_settings.up.sql # エージェント音声通話（OpenAI Realtime）設定
+├── 000013_add_agent_voice_settings.down.sql
 └── ...
 ```
 
