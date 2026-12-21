@@ -24,5 +24,8 @@ EXPOSE 3000
 ENV NODE_ENV=development
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# 開発サーバーを起動（ホットリロード有効）
+COPY docker/entrypoint.dev.sh /entrypoint.dev.sh
+RUN chmod +x /entrypoint.dev.sh
+
+ENTRYPOINT ["/entrypoint.dev.sh"]
 CMD ["npm", "run", "dev"]
