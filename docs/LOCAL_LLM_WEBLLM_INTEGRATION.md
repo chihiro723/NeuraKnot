@@ -182,7 +182,7 @@ WebLLM 固有情報は既存の `metadata` JSONB に格納する（新規カラ�
 
 ### 6.5 隔離ラボページ（Phase 0）
 
-- `frontend/app/dashboard/settings/local-llm-lab/page.tsx`（新規）：本体に触る前に WebGPU 判定 → モデルDL（進捗バー）→ ストリーミング推論を単独で実証するための検証用ページ。`SettingsListSidebar` にリンクを追加。
+- `frontend/app/dashboard/settings/local-llm-lab/page.tsx`：本体に触る前に WebGPU 判定 → モデルDL（進捗バー）→ ストリーミング推論を単独で実証するための検証用ページ。本体への組み込み完了に伴い削除済み。
 
 ---
 
