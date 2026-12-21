@@ -423,7 +423,6 @@ export function GroupChatWindow({
                       currentTools = [];
                       setStreamingContent("");
                       setStreamingTools([]);
-                      scrollToBottom();
                       break;
 
                     case "all_complete":
