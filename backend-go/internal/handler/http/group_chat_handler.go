@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -529,6 +530,15 @@ func (h *GroupChatHandler) SendMessageStream(c *gin.Context) {
 	groupChatID, err := uuid.Parse(idStr)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, response.NewValidationErrorResponse("Invalid group chat ID"))
+		return
+	}
+
+	if err := h.groupMessageUsecase.EnsureMentionStreamAllowed(c.Request.Context(), groupChatID); err != nil {
+		if errors.Is(err, groupchat.ErrPlazaRequiresPlazaStream) {
+			c.JSON(http.StatusBadRequest, response.NewValidationErrorResponse(err.Error()))
+			return
+		}
+		c.JSON(http.StatusNotFound, response.NewNotFoundErrorResponse("Group chat not found"))
 		return
 	}
 

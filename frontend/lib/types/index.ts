@@ -63,6 +63,9 @@ export interface FriendData {
   last_message?: string
   last_message_at?: string
   unread_count?: number
+  /** AI エージェントのみ（音声通話ボタン用） */
+  provider?: string
+  voice_enabled?: boolean
 }
 
 // 会話データの型定義（グループも含む）

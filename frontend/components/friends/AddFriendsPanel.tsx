@@ -28,6 +28,9 @@ import { getUserServicesWithDetails } from "@/lib/actions/services";
 import { listLLMProviderModels } from "@/lib/actions/llm-models";
 import type { UserServiceWithDetails } from "@/lib/types/service";
 import type { LLMProviderModels } from "@/lib/types/llm-model";
+import { VoiceAgentSettingsSection } from "@/components/friends/VoiceAgentSettingsSection";
+import { GREEN_RANGE_SLIDER_CLASS } from "@/lib/ui/green-range-slider";
+import { VOICE_MAX_RESPONSE_TOKENS_DEFAULT } from "@/lib/voice/voice-max-response-tokens";
 import { ServiceSelectorModal } from "@/components/services/ServiceSelectorModal";
 import { generateAgentIntroduction } from "@/lib/actions/agent-introduction";
 import { enhanceSystemPrompt } from "@/lib/actions/prompt-enhancement";
@@ -290,6 +293,12 @@ export function AIAgentCreationPanel({
     // 機能設定
     tools_enabled: true,
     streaming_enabled: true,
+
+    voice_enabled: true,
+    realtime_voice: "marin",
+    speech_speed: 1,
+    voice_max_response_tokens: VOICE_MAX_RESPONSE_TOKENS_DEFAULT,
+    voice_instructions: "",
   });
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -651,6 +660,11 @@ export function AIAgentCreationPanel({
           max_tokens: normalizedMaxTokens,
           tools_enabled: true, // 常に有効
           streaming_enabled: formData.streaming_enabled,
+          voice_enabled: formData.voice_enabled,
+          realtime_voice: formData.realtime_voice,
+          speech_speed: formData.speech_speed,
+          voice_max_response_tokens: formData.voice_max_response_tokens,
+          voice_instructions: formData.voice_instructions || null,
           services: selectedServices.length > 0 ? selectedServices : undefined,
         });
 
@@ -1027,70 +1041,74 @@ export function AIAgentCreationPanel({
                   // WebGPU 非対応時はローカルモデルを選択不可にする
                   const disabledLocal = isLocalModel && !localWebGPUSupported;
                   return (
-                  <button
-                    key={model.id}
-                    type="button"
-                    disabled={disabledLocal}
-                    onClick={() => {
-                      if (disabledLocal) return;
-                      setFormData((prev) =>
-                        applyModelConstraints(prev, prev.provider, model.model),
-                      );
-                    }}
-                    className={cn(
-                      "w-full p-4 rounded-lg border transition-all text-left",
-                      disabledLocal
-                        ? "bg-gray-100 border-gray-200 opacity-60 cursor-not-allowed dark:bg-gray-800 dark:border-gray-700"
-                        : formData.model === model.model
-                        ? "bg-green-50 border-green-500 dark:bg-green-900/20 dark:border-green-500"
-                        : "bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-700 hover:border-gray-400 dark:hover:bg-gray-600",
-                    )}
-                  >
-                    <div className="flex gap-3 justify-between items-center">
-                      <div className="min-w-0">
-                        <h4 className="text-sm font-medium text-gray-900 dark:text-white">
-                          {model.display_name}
-                        </h4>
-                        <p className="text-xs text-gray-500 truncate dark:text-gray-400">
-                          {model.model}
-                        </p>
-                        {disabledLocal && (
-                          <p className="text-[10px] text-amber-600 dark:text-amber-400">
-                            WebGPU 非対応のため利用できません
+                    <button
+                      key={model.id}
+                      type="button"
+                      disabled={disabledLocal}
+                      onClick={() => {
+                        if (disabledLocal) return;
+                        setFormData((prev) =>
+                          applyModelConstraints(
+                            prev,
+                            prev.provider,
+                            model.model,
+                          ),
+                        );
+                      }}
+                      className={cn(
+                        "w-full p-4 rounded-lg border transition-all text-left",
+                        disabledLocal
+                          ? "bg-gray-100 border-gray-200 opacity-60 cursor-not-allowed dark:bg-gray-800 dark:border-gray-700"
+                          : formData.model === model.model
+                            ? "bg-green-50 border-green-500 dark:bg-green-900/20 dark:border-green-500"
+                            : "bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-700 hover:border-gray-400 dark:hover:bg-gray-600",
+                      )}
+                    >
+                      <div className="flex gap-3 justify-between items-center">
+                        <div className="min-w-0">
+                          <h4 className="text-sm font-medium text-gray-900 dark:text-white">
+                            {model.display_name}
+                          </h4>
+                          <p className="text-xs text-gray-500 truncate dark:text-gray-400">
+                            {model.model}
                           </p>
-                        )}
+                          {disabledLocal && (
+                            <p className="text-[10px] text-amber-600 dark:text-amber-400">
+                              WebGPU 非対応のため利用できません
+                            </p>
+                          )}
+                        </div>
+                        <div className="text-right shrink-0">
+                          {isLocalModel ? (
+                            <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                              ブラウザ実行・無料
+                            </span>
+                          ) : model.current_pricing ? (
+                            <div className="space-y-0.5 font-mono text-[11px] leading-tight text-gray-600 dark:text-gray-300">
+                              <p>
+                                入力 $
+                                {model.current_pricing.prompt_cost_per_1m.toFixed(
+                                  2,
+                                )}
+                              </p>
+                              <p>
+                                出力 $
+                                {model.current_pricing.completion_cost_per_1m.toFixed(
+                                  2,
+                                )}
+                              </p>
+                              <p className="text-[10px] text-gray-400 dark:text-gray-500">
+                                / 1Mトークン
+                              </p>
+                            </div>
+                          ) : (
+                            <span className="text-[10px] text-amber-600 dark:text-amber-400">
+                              単価未設定
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <div className="text-right shrink-0">
-                        {isLocalModel ? (
-                          <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-                            ブラウザ実行・無料
-                          </span>
-                        ) : model.current_pricing ? (
-                          <div className="space-y-0.5 font-mono text-[11px] leading-tight text-gray-600 dark:text-gray-300">
-                            <p>
-                              入力 $
-                              {model.current_pricing.prompt_cost_per_1m.toFixed(
-                                2,
-                              )}
-                            </p>
-                            <p>
-                              出力 $
-                              {model.current_pricing.completion_cost_per_1m.toFixed(
-                                2,
-                              )}
-                            </p>
-                            <p className="text-[10px] text-gray-400 dark:text-gray-500">
-                              / 1Mトークン
-                            </p>
-                          </div>
-                        ) : (
-                          <span className="text-[10px] text-amber-600 dark:text-amber-400">
-                            単価未設定
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </button>
+                    </button>
                   );
                 })}
               </div>
@@ -1127,7 +1145,7 @@ export function AIAgentCreationPanel({
                         temperature: parseFloat(e.target.value),
                       })
                     }
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-green-500 [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-green-500 [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:cursor-pointer"
+                    className={GREEN_RANGE_SLIDER_CLASS}
                   />
                   <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
                     <span>最小 ({temperatureMin.toFixed(1)})</span>
@@ -1163,12 +1181,33 @@ export function AIAgentCreationPanel({
                     max_tokens: parseInt(e.target.value),
                   })
                 }
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-green-500 [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-green-500 [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:cursor-pointer"
+                className={GREEN_RANGE_SLIDER_CLASS}
               />
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 設定可能範囲: {maxTokensMin} - {maxTokensMax}
               </p>
             </div>
+          </div>
+
+          <div className="space-y-4">
+            <div className="pb-3 border-b border-gray-200 dark:border-gray-800">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                音声通話
+              </h2>
+            </div>
+            <VoiceAgentSettingsSection
+              isWebLLM={formData.provider === "webllm"}
+              formData={{
+                voice_enabled: formData.voice_enabled,
+                realtime_voice: formData.realtime_voice,
+                speech_speed: formData.speech_speed,
+                voice_max_response_tokens: formData.voice_max_response_tokens,
+                voice_instructions: formData.voice_instructions || undefined,
+              }}
+              onChange={(patch) =>
+                setFormData((prev) => ({ ...prev, ...patch }))
+              }
+            />
           </div>
 
           {/* セクション4: 機能設定 */}

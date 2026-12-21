@@ -48,7 +48,9 @@ export function AppNavigation({ profile }: AppNavigationProps) {
               )}
 
               <Icon className="w-6 h-6" />
-              <span className="mt-1 text-xs font-medium">{tab.label}</span>
+              <span className="mt-1 text-xs font-medium">
+                {tab.mobileLabel ?? tab.label}
+              </span>
             </Link>
           );
         })}

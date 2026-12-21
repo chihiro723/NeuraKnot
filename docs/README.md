@@ -10,6 +10,7 @@
 - [AWS インフラ](#aws-インフラ)
 - [バックエンド](#バックエンド)
 - [フロントエンド](#フロントエンド)
+- [音声通話（Realtime）](#音声通話realtime)
 - [将来の機能](#将来の機能)
 
 ## プロジェクト全体
@@ -123,6 +124,17 @@ Swagger/OpenAPI 設定ガイド
 - Server Components
 - データフェッチパターン
 - キャッシング戦略
+
+## 音声通話（Realtime）
+
+### [VOICE_REALTIME_DESIGN.md](./VOICE_REALTIME_DESIGN.md)
+
+1:1 AI 音声通話の設計（MVP・構成・**OpenAI Realtime API 選定理由**）
+
+- 会話性能・パーソナライズ・speed / Barge-in を重視したプロバイダー比較
+- Go が SDP シグナリングを中継（`POST .../voice-call/webrtc`）+ フロント WebRTC
+- チャットの provider とは独立（**webllm のみ非対応**）
+- エージェント音声設定: マイグレーション `000013`
 
 ## 将来の機能
 

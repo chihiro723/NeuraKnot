@@ -3,7 +3,7 @@ const nextConfig = {
   // 開発環境ではstandaloneを無効化
   output: process.env.NODE_ENV === 'production' ? 'standalone' : undefined,
   serverExternalPackages: [],
-  
+
   // Next.js 16: Turbopackの設定（空設定でwebpack警告を抑制）
   turbopack: {},
   

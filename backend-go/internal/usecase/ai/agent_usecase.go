@@ -18,12 +18,18 @@ type S3Client interface {
 	DeleteAvatar(ctx context.Context, avatarURL string) error
 }
 
+// PlazaMemberSync は広場へのエージェント追加同期（nil 可）
+type PlazaMemberSync interface {
+	OnAgentCreated(ctx context.Context, userID, agentID uuid.UUID) error
+}
+
 // AgentUsecase はAI Agentのユースケース
 type AgentUsecase struct {
 	repo        ai.Repository
 	s3Client    S3Client
 	chatPinRepo chatpin.Repository
 	llmModels   *llmmodelusecase.Usecase
+	plazaSync   PlazaMemberSync
 }
 
 // NewAgentUsecase はAI Agentユースケースを作成
@@ -33,12 +39,14 @@ func NewAgentUsecase(
 	s3Client S3Client,
 	chatPinRepo chatpin.Repository,
 	llmModels *llmmodelusecase.Usecase,
+	plazaSync PlazaMemberSync,
 ) *AgentUsecase {
 	return &AgentUsecase{
 		repo:        repo,
 		s3Client:    s3Client,
 		chatPinRepo: chatPinRepo,
 		llmModels:   llmModels,
+		plazaSync:   plazaSync,
 	}
 }
 
@@ -125,6 +133,12 @@ func (uc *AgentUsecase) CreateAgent(
 	// 保存
 	if err := uc.repo.Save(ctx, agent); err != nil {
 		return nil, err
+	}
+
+	if uc.plazaSync != nil {
+		if err := uc.plazaSync.OnAgentCreated(ctx, userID, agent.ID); err != nil {
+			return nil, fmt.Errorf("sync plaza member: %w", err)
+		}
 	}
 
 	return agent, nil

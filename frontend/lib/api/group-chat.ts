@@ -1,4 +1,5 @@
 import { getCookie } from '@/lib/utils/cookies';
+import { readSSEStream } from '@/lib/api/sse';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080';
 
@@ -10,6 +11,8 @@ export interface GroupMember {
   ai_agent_icon?: string;
   ai_agent_model: string;
   display_order: number;
+  /** 広場の出席状態（API は常に返す。通常のグループチャットでは false） */
+  is_online?: boolean;
   joined_at: string;
 }
 
@@ -22,6 +25,7 @@ export interface GroupChat {
   system_prompt?: string;
   created_at: string;
   updated_at: string;
+  is_plaza?: boolean;
   members: GroupMember[];
   message_count?: number;
   last_message_at?: string;
@@ -48,7 +52,8 @@ export interface ToolUsage {
 export interface GroupMessage {
   id: string;
   group_chat_id: string;
-  sender_type: 'user' | 'ai';
+  sender_type: 'user' | 'ai' | 'facilitator';
+  /** facilitator の場合は空文字 */
   sender_id: string;
   sender_name: string;
   sender_icon?: string;
@@ -147,45 +152,7 @@ export async function sendMessageStream(
         throw new Error(errorData.message || errorData.error || 'メッセージの送信に失敗しました');
       }
 
-      const reader = response.body?.getReader();
-      if (!reader) {
-        throw new Error('ストリームの読み取りに失敗しました');
-      }
-
-      const decoder = new TextDecoder();
-      let buffer = '';
-      let currentEvent = '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-
-        for (const line of lines) {
-          if (!line.trim()) {
-            // 空行でイベントリセット
-            currentEvent = '';
-            continue;
-          }
-
-          if (line.startsWith('event: ')) {
-            currentEvent = line.slice(7).trim();
-          } else if (line.startsWith('data: ')) {
-            try {
-              const jsonData = JSON.parse(line.slice(6));
-              onEvent({
-                event: currentEvent,
-                data: jsonData,
-              });
-            } catch (e) {
-              console.error('Failed to parse SSE data:', e);
-            }
-          }
-        }
-      }
+      await readSSEStream(response, (e) => onEvent(e as StreamEvent));
 
       onComplete();
     })

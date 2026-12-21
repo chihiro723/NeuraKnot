@@ -28,6 +28,13 @@ export async function createAgent(data: {
   // 機能設定
   tools_enabled: boolean
   streaming_enabled: boolean
+
+  // 音声通話（OpenAI Realtime）
+  voice_enabled?: boolean
+  realtime_voice?: string
+  speech_speed?: number
+  voice_max_response_tokens?: number
+  voice_instructions?: string | null
   
   // サービス設定
   services?: Array<{

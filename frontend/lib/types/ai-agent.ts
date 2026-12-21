@@ -16,6 +16,11 @@ export interface AIAgent {
   system_prompt?: string
   tools_enabled: boolean
   streaming_enabled: boolean
+  voice_enabled: boolean
+  realtime_voice: string
+  speech_speed: number
+  voice_max_response_tokens: number
+  voice_instructions?: string | null
   is_active: boolean
   message_count: number
   last_chat_at?: string
@@ -35,6 +40,11 @@ export interface UpdateAgentInput {
   system_prompt?: string
   tools_enabled?: boolean
   streaming_enabled?: boolean
+  voice_enabled?: boolean
+  realtime_voice?: string
+  speech_speed?: number
+  voice_max_response_tokens?: number
+  voice_instructions?: string | null
 }
 
 export interface AgentService {

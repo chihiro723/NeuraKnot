@@ -109,6 +109,17 @@ func (h *AIAgentHandler) CreateAgent(c *gin.Context) {
 		return
 	}
 
+	if applyCreateAgentVoice(agent, &req) {
+		if err = agent.Validate(); err != nil {
+			c.JSON(http.StatusBadRequest, response.NewValidationErrorResponse(err.Error()))
+			return
+		}
+		if err = h.agentUsecase.UpdateAgent(c.Request.Context(), agent); err != nil {
+			c.JSON(http.StatusBadRequest, response.NewErrorResponse(err, http.StatusBadRequest))
+			return
+		}
+	}
+
 	// サービス紐付けを作成
 	if len(req.Services) > 0 && h.aiAgentServiceRepo != nil {
 		for _, reqService := range req.Services {
@@ -317,6 +328,7 @@ func (h *AIAgentHandler) UpdateAgent(c *gin.Context) {
 	if req.StreamingEnabled != nil {
 		agent.StreamingEnabled = *req.StreamingEnabled
 	}
+	applyUpdateAgentVoice(agent, &req)
 
 	// バリデーション
 	if err = agent.Validate(); err != nil {

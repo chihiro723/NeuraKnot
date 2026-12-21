@@ -297,6 +297,12 @@ variable "openai_api_key" {
   default     = ""
 }
 
+variable "openai_realtime_model" {
+  description = "OpenAI Realtime model ID for voice calls (backend-go)"
+  type        = string
+  default     = "gpt-realtime-2.1-mini"
+}
+
 variable "anthropic_api_key" {
   description = "Anthropic API Key"
   type        = string

@@ -13,7 +13,9 @@ type GroupMember struct {
 	GroupChatID  uuid.UUID
 	AIAgentID    uuid.UUID
 	DisplayOrder int
-	JoinedAt     time.Time
+	// IsOnline は広場での出席状態。true のメンバーだけが司会のゲスト候補になる
+	IsOnline bool
+	JoinedAt time.Time
 	// 関連データ（リレーション）
 	AIAgentName  string
 	AIAgentIcon  string
@@ -41,6 +43,11 @@ func NewGroupMember(groupChatID, aiAgentID uuid.UUID, displayOrder int) (*GroupM
 // UpdateDisplayOrder は表示順序を更新
 func (m *GroupMember) UpdateDisplayOrder(order int) {
 	m.DisplayOrder = order
+}
+
+// ToggleOnline は出席状態を反転する
+func (m *GroupMember) ToggleOnline() {
+	m.IsOnline = !m.IsOnline
 }
 
 // Validate はメンバーのバリデーション

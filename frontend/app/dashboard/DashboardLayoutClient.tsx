@@ -7,6 +7,7 @@ import { useAutoTokenRefresh } from "@/lib/hooks/useAutoTokenRefresh";
 import { LocalLLMProvider } from "@/lib/contexts/LocalLLMContext";
 import { VoiceCallProvider } from "@/lib/contexts/VoiceCallContext";
 import { VoiceCallHost } from "@/components/voice/VoiceCallHost";
+import { VoiceCallErrorToast } from "@/components/voice/VoiceCallErrorToast";
 import { cn } from "@/lib/utils/cn";
 import type { Profile } from "@/lib/types";
 import type { AuthUser } from "@/lib/types/auth";
@@ -78,6 +79,7 @@ function DashboardShell({
       </div>
 
       <VoiceCallHost />
+      <VoiceCallErrorToast />
     </div>
   );
 }

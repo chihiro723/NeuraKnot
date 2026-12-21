@@ -155,6 +155,9 @@ func (uc *GroupChatUsecase) UpdateGroupChat(ctx context.Context, input UpdateGro
 	if gc.UserID != input.UserID {
 		return nil, errors.New("unauthorized: user does not own this group chat")
 	}
+	if gc.IsPlaza {
+		return nil, errors.New("plaza group cannot be updated")
+	}
 
 	// 更新
 	if err := gc.Update(input.Name, input.Description, input.IconURL, input.SystemPrompt); err != nil {
@@ -178,6 +181,9 @@ func (uc *GroupChatUsecase) DeleteGroupChat(ctx context.Context, userID, groupCh
 	// ユーザーが所有者か確認
 	if gc.UserID != userID {
 		return errors.New("unauthorized: user does not own this group chat")
+	}
+	if gc.IsPlaza {
+		return errors.New("plaza group cannot be deleted")
 	}
 
 	// アイコンがあればS3から削除
@@ -214,6 +220,9 @@ func (uc *GroupChatUsecase) AddMember(ctx context.Context, userID, groupChatID, 
 	// ユーザーが所有者か確認
 	if gc.UserID != userID {
 		return nil, errors.New("unauthorized: user does not own this group chat")
+	}
+	if gc.IsPlaza {
+		return nil, errors.New("plaza members are synced automatically")
 	}
 
 	// 既に存在するかチェック
@@ -254,6 +263,9 @@ func (uc *GroupChatUsecase) RemoveMember(ctx context.Context, userID, groupChatI
 	// ユーザーが所有者か確認
 	if gc.UserID != userID {
 		return errors.New("unauthorized: user does not own this group chat")
+	}
+	if gc.IsPlaza {
+		return errors.New("plaza members are synced automatically")
 	}
 
 	// メンバーを取得
@@ -301,6 +313,9 @@ func (uc *GroupChatUsecase) ReorderMembers(ctx context.Context, input ReorderMem
 	// ユーザーが所有者か確認
 	if gc.UserID != input.UserID {
 		return errors.New("unauthorized: user does not own this group chat")
+	}
+	if gc.IsPlaza {
+		return errors.New("plaza member order is managed by attendance")
 	}
 
 	// 順序を更新

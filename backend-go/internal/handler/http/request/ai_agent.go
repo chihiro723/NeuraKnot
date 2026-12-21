@@ -20,6 +20,13 @@ type CreateAgentRequest struct {
 	SystemPrompt     *string                `json:"system_prompt"`      // カスタムシステムプロンプト
 	StreamingEnabled *bool                  `json:"streaming_enabled"`  // nilの場合はtrueがデフォルト
 	Services         []ServiceConfigRequest `json:"services,omitempty"` // サービス設定
+
+	// 音声通話（OpenAI Realtime。テキストの provider とは独立）
+	VoiceEnabled           *bool    `json:"voice_enabled,omitempty"`
+	RealtimeVoice          *string  `json:"realtime_voice,omitempty"`
+	SpeechSpeed            *float64 `json:"speech_speed,omitempty"`
+	VoiceMaxResponseTokens *int     `json:"voice_max_response_tokens,omitempty"`
+	VoiceInstructions      *string  `json:"voice_instructions,omitempty"`
 }
 
 // UpdateAgentRequest はAI Agent更新リクエスト
@@ -35,4 +42,10 @@ type UpdateAgentRequest struct {
 	SystemPrompt     *string  `json:"system_prompt,omitempty"`
 	ToolsEnabled     *bool    `json:"tools_enabled,omitempty"`
 	StreamingEnabled *bool    `json:"streaming_enabled,omitempty"`
+
+	VoiceEnabled           *bool    `json:"voice_enabled,omitempty"`
+	RealtimeVoice          *string  `json:"realtime_voice,omitempty"`
+	SpeechSpeed            *float64 `json:"speech_speed,omitempty"`
+	VoiceMaxResponseTokens *int     `json:"voice_max_response_tokens,omitempty"`
+	VoiceInstructions      *string  `json:"voice_instructions,omitempty"`
 }

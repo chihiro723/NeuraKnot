@@ -1,103 +1,67 @@
 basePath: /api/v1
 definitions:
-  backend-go_internal_domain_service.CreateAIAgentServiceInput:
+  http.PlazaMembersResponse:
     properties:
-      enabled:
-        type: boolean
-      selected_tools:
+      members:
         items:
-          type: string
+          $ref: '#/definitions/response.GroupMemberResponse'
         type: array
-      service_class:
-        type: string
-      tool_selection_mode:
-        description: '"all" or "selected"'
-        type: string
-    required:
-    - service_class
     type: object
-  backend-go_internal_domain_service.CreateServiceConfigInput:
+  http.PlazaResponse:
     properties:
-      auth:
-        additionalProperties: true
-        type: object
-      config:
-        additionalProperties: true
-        type: object
-      service_class:
-        type: string
-    required:
-    - service_class
+      plaza:
+        $ref: '#/definitions/response.GroupChatResponse'
     type: object
-  backend-go_internal_domain_service.ServiceConfig:
+  http.PlazaSettingsResponse:
     properties:
-      auth:
-        additionalProperties: true
-        type: object
-      config:
-        additionalProperties: true
-        type: object
+      auto_stop_turns:
+        type: integer
+      energy:
+        type: string
+      facilitator_persona:
+        type: string
+      facilitator_presence:
+        type: string
+      mode:
+        type: string
+      speech_length:
+        type: string
+      tempo:
+        type: string
+      topic:
+        type: string
+      user_involvement:
+        type: string
+    type: object
+  http.PlazaTopicBreakResponse:
+    properties:
       created_at:
         type: string
       id:
         type: string
-      is_enabled:
-        type: boolean
-      service_class:
-        type: string
-      updated_at:
-        type: string
-      user_id:
-        type: string
     type: object
-  backend-go_internal_domain_service.UpdateAIAgentServiceInput:
+  http.PlazaTopicBreaksResponse:
     properties:
-      enabled:
-        type: boolean
-      selected_tools:
+      topic_breaks:
         items:
-          type: string
+          $ref: '#/definitions/http.PlazaTopicBreakResponse'
         type: array
-      tool_selection_mode:
-        type: string
     type: object
-  backend-go_internal_domain_service.UpdateServiceConfigInput:
-    properties:
-      auth:
-        additionalProperties: true
-        type: object
-      config:
-        additionalProperties: true
-        type: object
-      is_enabled:
-        type: boolean
-    type: object
-  backend-go_internal_domain_service.ValidateServiceAuthInput:
-    properties:
-      auth:
-        additionalProperties: true
-        type: object
-      service_class:
-        type: string
-    required:
-    - auth
-    - service_class
-    type: object
-  backend-go_internal_handler_http_request.AddMemberRequest:
+  request.AddMemberRequest:
     properties:
       ai_agent_id:
         type: string
     required:
     - ai_agent_id
     type: object
-  backend-go_internal_handler_http_request.ChangeEmailRequest:
+  request.ChangeEmailRequest:
     properties:
       email:
         type: string
     required:
     - email
     type: object
-  backend-go_internal_handler_http_request.ChangeSubscriptionPlanRequest:
+  request.ChangeSubscriptionPlanRequest:
     properties:
       tier:
         description: free, pro, max
@@ -105,7 +69,7 @@ definitions:
     required:
     - tier
     type: object
-  backend-go_internal_handler_http_request.CompleteClientInferenceRequest:
+  request.CompleteClientInferenceRequest:
     properties:
       completion_tokens:
         type: integer
@@ -121,7 +85,7 @@ definitions:
     required:
     - content
     type: object
-  backend-go_internal_handler_http_request.ConfirmForgotPasswordRequest:
+  request.ConfirmForgotPasswordRequest:
     properties:
       confirmation_code:
         type: string
@@ -135,7 +99,7 @@ definitions:
     - email
     - new_password
     type: object
-  backend-go_internal_handler_http_request.ConfirmSignUpRequest:
+  request.ConfirmSignUpRequest:
     properties:
       confirmation_code:
         type: string
@@ -145,7 +109,7 @@ definitions:
     - confirmation_code
     - email
     type: object
-  backend-go_internal_handler_http_request.CreateAgentRequest:
+  request.CreateAgentRequest:
     properties:
       avatar_url:
         description: アバター画像URL
@@ -163,11 +127,15 @@ definitions:
         type: string
       provider:
         type: string
+      realtime_voice:
+        type: string
       services:
         description: サービス設定
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.ServiceConfigRequest'
+          $ref: '#/definitions/request.ServiceConfigRequest'
         type: array
+      speech_speed:
+        type: number
       streaming_enabled:
         description: nilの場合はtrueがデフォルト
         type: boolean
@@ -176,10 +144,17 @@ definitions:
         type: string
       temperature:
         type: number
+      voice_enabled:
+        description: 音声通話（OpenAI Realtime。テキストの provider とは独立）
+        type: boolean
+      voice_instructions:
+        type: string
+      voice_max_response_tokens:
+        type: integer
     required:
     - name
     type: object
-  backend-go_internal_handler_http_request.CreateBillingPortalSessionRequest:
+  request.CreateBillingPortalSessionRequest:
     properties:
       return_url:
         description: 戻り先URL
@@ -187,7 +162,7 @@ definitions:
     required:
     - return_url
     type: object
-  backend-go_internal_handler_http_request.CreateCheckoutSessionRequest:
+  request.CreateCheckoutSessionRequest:
     properties:
       cancel_url:
         description: キャンセル時のリダイレクトURL
@@ -203,7 +178,7 @@ definitions:
     - success_url
     - tier
     type: object
-  backend-go_internal_handler_http_request.CreateGroupChatRequest:
+  request.CreateGroupChatRequest:
     properties:
       description:
         type: string
@@ -220,7 +195,7 @@ definitions:
     - member_ids
     - name
     type: object
-  backend-go_internal_handler_http_request.EnhancePromptRequest:
+  request.EnhancePromptRequest:
     properties:
       current_prompt:
         maxLength: 5000
@@ -228,21 +203,21 @@ definitions:
     required:
     - current_prompt
     type: object
-  backend-go_internal_handler_http_request.ForgotPasswordRequest:
+  request.ForgotPasswordRequest:
     properties:
       email:
         type: string
     required:
     - email
     type: object
-  backend-go_internal_handler_http_request.GetOrCreateConversationRequest:
+  request.GetOrCreateConversationRequest:
     properties:
       ai_agent_id:
         type: string
     required:
     - ai_agent_id
     type: object
-  backend-go_internal_handler_http_request.ReorderMembersRequest:
+  request.ReorderMembersRequest:
     properties:
       orders:
         additionalProperties:
@@ -252,14 +227,14 @@ definitions:
     required:
     - orders
     type: object
-  backend-go_internal_handler_http_request.ResendConfirmationCodeRequest:
+  request.ResendConfirmationCodeRequest:
     properties:
       email:
         type: string
     required:
     - email
     type: object
-  backend-go_internal_handler_http_request.SendAgentIntroductionRequest:
+  request.SendAgentIntroductionRequest:
     properties:
       ai_agent_id:
         type: string
@@ -269,7 +244,7 @@ definitions:
     - ai_agent_id
     - message
     type: object
-  backend-go_internal_handler_http_request.SendGroupMessageRequest:
+  request.SendGroupMessageRequest:
     properties:
       content:
         type: string
@@ -279,14 +254,22 @@ definitions:
     - content
     - mentions
     type: object
-  backend-go_internal_handler_http_request.SendMessageRequest:
+  request.SendMessageRequest:
     properties:
       content:
         type: string
     required:
     - content
     type: object
-  backend-go_internal_handler_http_request.ServiceConfigRequest:
+  request.SendPlazaMessageRequest:
+    properties:
+      content:
+        maxLength: 10000
+        type: string
+    required:
+    - content
+    type: object
+  request.ServiceConfigRequest:
     properties:
       selected_tools:
         items:
@@ -301,7 +284,7 @@ definitions:
     - service_class
     - tool_selection_mode
     type: object
-  backend-go_internal_handler_http_request.SignInRequest:
+  request.SignInRequest:
     properties:
       email:
         type: string
@@ -311,7 +294,7 @@ definitions:
     - email
     - password
     type: object
-  backend-go_internal_handler_http_request.SignUpRequest:
+  request.SignUpRequest:
     properties:
       display_name:
         maxLength: 50
@@ -327,7 +310,7 @@ definitions:
     - email
     - password
     type: object
-  backend-go_internal_handler_http_request.UpdateAgentRequest:
+  request.UpdateAgentRequest:
     properties:
       avatar_url:
         type: string
@@ -343,6 +326,10 @@ definitions:
         type: string
       provider:
         type: string
+      realtime_voice:
+        type: string
+      speech_speed:
+        type: number
       streaming_enabled:
         type: boolean
       system_prompt:
@@ -351,8 +338,14 @@ definitions:
         type: number
       tools_enabled:
         type: boolean
+      voice_enabled:
+        type: boolean
+      voice_instructions:
+        type: string
+      voice_max_response_tokens:
+        type: integer
     type: object
-  backend-go_internal_handler_http_request.UpdateGroupChatRequest:
+  request.UpdateGroupChatRequest:
     properties:
       description:
         type: string
@@ -363,7 +356,45 @@ definitions:
       system_prompt:
         type: string
     type: object
-  backend-go_internal_handler_http_request.UpdateProfileRequest:
+  request.UpdatePlazaSettingsRequest:
+    properties:
+      auto_stop_turns:
+        example: 5
+        type: integer
+      energy:
+        example: normal
+        type: string
+      facilitator_persona:
+        example: entertainer
+        type: string
+      facilitator_presence:
+        example: normal
+        type: string
+      mode:
+        example: casual
+        type: string
+      speech_length:
+        example: natural
+        type: string
+      tempo:
+        example: normal
+        type: string
+      topic:
+        example: 冬休みの過ごし方
+        type: string
+      user_involvement:
+        example: sometimes
+        type: string
+    required:
+    - energy
+    - facilitator_persona
+    - facilitator_presence
+    - mode
+    - speech_length
+    - tempo
+    - user_involvement
+    type: object
+  request.UpdateProfileRequest:
     properties:
       avatar_url:
         type: string
@@ -374,7 +405,7 @@ definitions:
     required:
     - display_name
     type: object
-  backend-go_internal_handler_http_request.UpdateToolPositionsRequest:
+  request.UpdateToolPositionsRequest:
     properties:
       positions:
         additionalProperties:
@@ -384,7 +415,7 @@ definitions:
     required:
     - positions
     type: object
-  backend-go_internal_handler_http_response.ActivityStatsResponse:
+  response.ActivityStatsResponse:
     properties:
       active_conversations:
         type: integer
@@ -394,7 +425,7 @@ definitions:
         type: number
       daily_activity:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.DailyActivityPointResponse'
+          $ref: '#/definitions/response.DailyActivityPointResponse'
         type: array
       total_conversations:
         type: integer
@@ -403,7 +434,7 @@ definitions:
       user_messages:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.AgentPerformanceResponse:
+  response.AgentPerformanceResponse:
     properties:
       agent_id:
         type: string
@@ -418,7 +449,7 @@ definitions:
       total_tokens:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.AgentResponse:
+  response.AgentResponse:
     properties:
       avatar_url:
         type: string
@@ -442,6 +473,12 @@ definitions:
         type: string
       provider:
         type: string
+      realtime_voice:
+        type: string
+      speech_speed:
+        type: number
+      streaming_enabled:
+        type: boolean
       system_prompt:
         type: string
       temperature:
@@ -452,8 +489,14 @@ definitions:
         type: string
       user_id:
         type: string
+      voice_enabled:
+        type: boolean
+      voice_instructions:
+        type: string
+      voice_max_response_tokens:
+        type: integer
     type: object
-  backend-go_internal_handler_http_response.AgentServiceResponse:
+  response.AgentServiceResponse:
     properties:
       ai_agent_id:
         type: string
@@ -472,50 +515,50 @@ definitions:
       tool_selection_mode:
         type: string
     type: object
-  backend-go_internal_handler_http_response.AgentServicesResponse:
+  response.AgentServicesResponse:
     properties:
       services:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.AgentServiceResponse'
+          $ref: '#/definitions/response.AgentServiceResponse'
         type: array
     type: object
-  backend-go_internal_handler_http_response.AgentsResponse:
+  response.AgentsResponse:
     properties:
       agents:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.AgentResponse'
+          $ref: '#/definitions/response.AgentResponse'
         type: array
       total:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.AnalyticsResponse:
+  response.AnalyticsResponse:
     properties:
       activity_stats:
-        $ref: '#/definitions/backend-go_internal_handler_http_response.ActivityStatsResponse'
+        $ref: '#/definitions/response.ActivityStatsResponse'
       agent_performance:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.AgentPerformanceResponse'
+          $ref: '#/definitions/response.AgentPerformanceResponse'
         type: array
       service_stats:
-        $ref: '#/definitions/backend-go_internal_handler_http_response.ServiceStatsResponse'
+        $ref: '#/definitions/response.ServiceStatsResponse'
       token_stats:
-        $ref: '#/definitions/backend-go_internal_handler_http_response.TokenStatsResponse'
+        $ref: '#/definitions/response.TokenStatsResponse'
       tool_usage_stats:
-        $ref: '#/definitions/backend-go_internal_handler_http_response.ToolUsageStatsResponse'
+        $ref: '#/definitions/response.ToolUsageStatsResponse'
     type: object
-  backend-go_internal_handler_http_response.AuthResultResponse:
+  response.AuthResultResponse:
     properties:
       expires_in:
         type: integer
       user:
-        $ref: '#/definitions/backend-go_internal_handler_http_response.UserResponse'
+        $ref: '#/definitions/response.UserResponse'
     type: object
-  backend-go_internal_handler_http_response.BillingPortalSessionResponse:
+  response.BillingPortalSessionResponse:
     properties:
       url:
         type: string
     type: object
-  backend-go_internal_handler_http_response.ChatPinResponse:
+  response.ChatPinResponse:
     properties:
       chat_type:
         description: '"direct" | "group"'
@@ -528,21 +571,21 @@ definitions:
       target_id:
         type: string
     type: object
-  backend-go_internal_handler_http_response.ChatPinsResponse:
+  response.ChatPinsResponse:
     properties:
       pins:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.ChatPinResponse'
+          $ref: '#/definitions/response.ChatPinResponse'
         type: array
     type: object
-  backend-go_internal_handler_http_response.CheckoutSessionResponse:
+  response.CheckoutSessionResponse:
     properties:
       session_id:
         type: string
       session_url:
         type: string
     type: object
-  backend-go_internal_handler_http_response.ConversationResponse:
+  response.ConversationResponse:
     properties:
       ai_agent_id:
         type: string
@@ -559,7 +602,7 @@ definitions:
       user_id:
         type: string
     type: object
-  backend-go_internal_handler_http_response.ConversationWithDetailsResponse:
+  response.ConversationWithDetailsResponse:
     properties:
       ai_agent_avatar:
         type: string
@@ -572,7 +615,7 @@ definitions:
       id:
         type: string
       last_message:
-        $ref: '#/definitions/backend-go_internal_handler_http_response.MessageResponse'
+        $ref: '#/definitions/response.MessageResponse'
       message_count:
         type: integer
       updated_at:
@@ -580,16 +623,16 @@ definitions:
       user_id:
         type: string
     type: object
-  backend-go_internal_handler_http_response.ConversationsListResponse:
+  response.ConversationsListResponse:
     properties:
       conversations:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.ConversationWithDetailsResponse'
+          $ref: '#/definitions/response.ConversationWithDetailsResponse'
         type: array
       total:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.DailyActivityPointResponse:
+  response.DailyActivityPointResponse:
     properties:
       ai_messages:
         type: integer
@@ -600,7 +643,7 @@ definitions:
       user_messages:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.EnhancePromptResponse:
+  response.EnhancePromptResponse:
     properties:
       enhanced_prompt:
         type: string
@@ -608,7 +651,7 @@ definitions:
         additionalProperties: true
         type: object
     type: object
-  backend-go_internal_handler_http_response.ErrorResponse:
+  response.ErrorResponse:
     properties:
       code:
         type: integer
@@ -617,7 +660,7 @@ definitions:
       message:
         type: string
     type: object
-  backend-go_internal_handler_http_response.GroupChatResponse:
+  response.GroupChatResponse:
     properties:
       created_at:
         type: string
@@ -629,13 +672,15 @@ definitions:
         type: string
       is_active:
         type: boolean
+      is_plaza:
+        type: boolean
       last_message:
-        $ref: '#/definitions/backend-go_internal_handler_http_response.LastMessageResponse'
+        $ref: '#/definitions/response.LastMessageResponse'
       last_message_at:
         type: string
       members:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.GroupMemberResponse'
+          $ref: '#/definitions/response.GroupMemberResponse'
         type: array
       message_count:
         type: integer
@@ -648,16 +693,16 @@ definitions:
       user_id:
         type: string
     type: object
-  backend-go_internal_handler_http_response.GroupChatsListResponse:
+  response.GroupChatsListResponse:
     properties:
       group_chats:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.GroupChatResponse'
+          $ref: '#/definitions/response.GroupChatResponse'
         type: array
       total:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.GroupMemberResponse:
+  response.GroupMemberResponse:
     properties:
       ai_agent_icon:
         type: string
@@ -673,10 +718,12 @@ definitions:
         type: string
       id:
         type: string
+      is_online:
+        type: boolean
       joined_at:
         type: string
     type: object
-  backend-go_internal_handler_http_response.GroupMessageResponse:
+  response.GroupMessageResponse:
     properties:
       ai_session_id:
         type: string
@@ -702,19 +749,19 @@ definitions:
         type: string
       tool_usages:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.ToolUsageResponse'
+          $ref: '#/definitions/response.ToolUsageResponse'
         type: array
     type: object
-  backend-go_internal_handler_http_response.GroupMessagesResponse:
+  response.GroupMessagesResponse:
     properties:
       messages:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.GroupMessageResponse'
+          $ref: '#/definitions/response.GroupMessageResponse'
         type: array
       total:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.LastMessageResponse:
+  response.LastMessageResponse:
     properties:
       content:
         type: string
@@ -723,7 +770,7 @@ definitions:
       sender_type:
         type: string
     type: object
-  backend-go_internal_handler_http_response.MessageResponse:
+  response.MessageResponse:
     properties:
       ai_session_id:
         type: string
@@ -741,31 +788,31 @@ definitions:
         type: string
       tool_usages:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.ToolUsageResponse'
+          $ref: '#/definitions/response.ToolUsageResponse'
         type: array
     type: object
-  backend-go_internal_handler_http_response.MessagesResponse:
+  response.MessagesResponse:
     properties:
       messages:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.MessageResponse'
+          $ref: '#/definitions/response.MessageResponse'
         type: array
       total:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.SendMessageResponse:
+  response.SendMessageResponse:
     properties:
       ai_message:
-        $ref: '#/definitions/backend-go_internal_handler_http_response.MessageResponse'
+        $ref: '#/definitions/response.MessageResponse'
       metadata: {}
       user_message:
-        $ref: '#/definitions/backend-go_internal_handler_http_response.MessageResponse'
+        $ref: '#/definitions/response.MessageResponse'
     type: object
-  backend-go_internal_handler_http_response.ServiceStatsResponse:
+  response.ServiceStatsResponse:
     properties:
       by_service:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.ServiceUsageStatsResponse'
+          $ref: '#/definitions/response.ServiceUsageStatsResponse'
         type: array
       disabled_services:
         type: integer
@@ -774,7 +821,7 @@ definitions:
       total_services:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.ServiceUsageStatsResponse:
+  response.ServiceUsageStatsResponse:
     properties:
       agent_count:
         type: integer
@@ -783,7 +830,7 @@ definitions:
       service_class:
         type: string
     type: object
-  backend-go_internal_handler_http_response.SuggestedQuestionsResponse:
+  response.SuggestedQuestionsResponse:
     properties:
       metadata:
         additionalProperties: true
@@ -793,9 +840,9 @@ definitions:
           type: string
         type: array
       token_usage:
-        $ref: '#/definitions/backend-go_internal_handler_http_response.TokenUsage'
+        $ref: '#/definitions/response.TokenUsage'
     type: object
-  backend-go_internal_handler_http_response.TierLimitsResponse:
+  response.TierLimitsResponse:
     properties:
       max_ai_agents:
         type: integer
@@ -810,7 +857,7 @@ definitions:
       tier:
         type: string
     type: object
-  backend-go_internal_handler_http_response.TokenLimitCheckResponse:
+  response.TokenLimitCheckResponse:
     properties:
       budget_limit_usd:
         description: 予算上限 (USD)
@@ -837,15 +884,15 @@ definitions:
         description: '使用率（%）: コストベース'
         type: number
     type: object
-  backend-go_internal_handler_http_response.TokenStatsResponse:
+  response.TokenStatsResponse:
     properties:
       by_model:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.TokensByModelResponse'
+          $ref: '#/definitions/response.TokensByModelResponse'
         type: array
       by_provider:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.TokensByProviderResponse'
+          $ref: '#/definitions/response.TokensByProviderResponse'
         type: array
       completion_tokens:
         type: integer
@@ -858,7 +905,7 @@ definitions:
       total_tokens:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.TokenUsage:
+  response.TokenUsage:
     properties:
       completion:
         type: integer
@@ -874,7 +921,7 @@ definitions:
       total:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.TokenUsageResponse:
+  response.TokenUsageResponse:
     properties:
       cost_jpy:
         type: number
@@ -902,7 +949,7 @@ definitions:
       tokens_total:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.TokensByModelResponse:
+  response.TokensByModelResponse:
     properties:
       avg_completion_cost_per_1m:
         type: number
@@ -921,7 +968,7 @@ definitions:
       total_tokens:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.TokensByProviderResponse:
+  response.TokensByProviderResponse:
     properties:
       estimated_cost_usd:
         type: number
@@ -930,7 +977,7 @@ definitions:
       total_tokens:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.ToolStatsResponse:
+  response.ToolStatsResponse:
     properties:
       average_execution_time_ms:
         type: number
@@ -947,7 +994,7 @@ definitions:
       tool_name:
         type: string
     type: object
-  backend-go_internal_handler_http_response.ToolUsageResponse:
+  response.ToolUsageResponse:
     properties:
       error_message:
         type: string
@@ -970,15 +1017,15 @@ definitions:
       tool_name:
         type: string
     type: object
-  backend-go_internal_handler_http_response.ToolUsageStatsResponse:
+  response.ToolUsageStatsResponse:
     properties:
       by_category:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.ToolsByCategoryResponse'
+          $ref: '#/definitions/response.ToolsByCategoryResponse'
         type: array
       by_tool:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.ToolStatsResponse'
+          $ref: '#/definitions/response.ToolStatsResponse'
         type: array
       failed_calls:
         type: integer
@@ -989,7 +1036,7 @@ definitions:
       total_tool_calls:
         type: integer
     type: object
-  backend-go_internal_handler_http_response.ToolsByCategoryResponse:
+  response.ToolsByCategoryResponse:
     properties:
       call_count:
         type: integer
@@ -998,7 +1045,7 @@ definitions:
       success_rate:
         type: number
     type: object
-  backend-go_internal_handler_http_response.UserResponse:
+  response.UserResponse:
     properties:
       avatar_url:
         type: string
@@ -1017,14 +1064,97 @@ definitions:
       updated_at:
         type: string
     type: object
-  backend-go_internal_handler_http_response.UsersResponse:
+  response.UsersResponse:
     properties:
       total:
         type: integer
       users:
         items:
-          $ref: '#/definitions/backend-go_internal_handler_http_response.UserResponse'
+          $ref: '#/definitions/response.UserResponse'
         type: array
+    type: object
+  service.CreateAIAgentServiceInput:
+    properties:
+      enabled:
+        type: boolean
+      selected_tools:
+        items:
+          type: string
+        type: array
+      service_class:
+        type: string
+      tool_selection_mode:
+        description: '"all" or "selected"'
+        type: string
+    required:
+    - service_class
+    type: object
+  service.CreateServiceConfigInput:
+    properties:
+      auth:
+        additionalProperties: true
+        type: object
+      config:
+        additionalProperties: true
+        type: object
+      service_class:
+        type: string
+    required:
+    - service_class
+    type: object
+  service.ServiceConfig:
+    properties:
+      auth:
+        additionalProperties: true
+        type: object
+      config:
+        additionalProperties: true
+        type: object
+      created_at:
+        type: string
+      id:
+        type: string
+      is_enabled:
+        type: boolean
+      service_class:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  service.UpdateAIAgentServiceInput:
+    properties:
+      enabled:
+        type: boolean
+      selected_tools:
+        items:
+          type: string
+        type: array
+      tool_selection_mode:
+        type: string
+    type: object
+  service.UpdateServiceConfigInput:
+    properties:
+      auth:
+        additionalProperties: true
+        type: object
+      config:
+        additionalProperties: true
+        type: object
+      is_enabled:
+        type: boolean
+    type: object
+  service.ValidateServiceAuthInput:
+    properties:
+      auth:
+        additionalProperties: true
+        type: object
+      service_class:
+        type: string
+    required:
+    - auth
+    - service_class
     type: object
 host: localhost:8080
 info:
@@ -1057,19 +1187,19 @@ paths:
         "200":
           description: 統計データ取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.AnalyticsResponse'
+            $ref: '#/definitions/response.AnalyticsResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: ユーザーの統計データを取得
@@ -1083,15 +1213,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.TokenLimitCheckResponse'
+            $ref: '#/definitions/response.TokenLimitCheckResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: トークン上限をチェック
       tags:
       - billing
@@ -1105,22 +1235,22 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.CreateCheckoutSessionRequest'
+          $ref: '#/definitions/request.CreateCheckoutSessionRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.CheckoutSessionResponse'
+            $ref: '#/definitions/response.CheckoutSessionResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: Checkout Sessionを作成
       tags:
       - billing
@@ -1134,22 +1264,22 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.CreateBillingPortalSessionRequest'
+          $ref: '#/definitions/request.CreateBillingPortalSessionRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.BillingPortalSessionResponse'
+            $ref: '#/definitions/response.BillingPortalSessionResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: Billing Portal Sessionを作成
       tags:
       - billing
@@ -1169,11 +1299,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: サブスクリプションを解約
       tags:
       - billing
@@ -1187,7 +1317,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.ChangeSubscriptionPlanRequest'
+          $ref: '#/definitions/request.ChangeSubscriptionPlanRequest'
       produces:
       - application/json
       responses:
@@ -1200,11 +1330,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: サブスクリプションプランを変更
       tags:
       - billing
@@ -1217,12 +1347,12 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/backend-go_internal_handler_http_response.TierLimitsResponse'
+              $ref: '#/definitions/response.TierLimitsResponse'
             type: array
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: プラン制限情報を取得
       tags:
       - billing
@@ -1234,15 +1364,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.TokenUsageResponse'
+            $ref: '#/definitions/response.TokenUsageResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: 現在のトークン使用量を取得
       tags:
       - billing
@@ -1257,15 +1387,15 @@ paths:
         "200":
           description: 取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.AgentsResponse'
+            $ref: '#/definitions/response.AgentsResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: AI Agentリスト取得
@@ -1281,26 +1411,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.CreateAgentRequest'
+          $ref: '#/definitions/request.CreateAgentRequest'
       produces:
       - application/json
       responses:
         "201":
           description: 作成成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.AgentResponse'
+            $ref: '#/definitions/response.AgentResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: AI Agent作成
@@ -1325,19 +1455,19 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "403":
           description: 権限エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: AI Agentが見つかりません
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: AI Agent削除
       tags:
       - AI Agent
@@ -1357,19 +1487,19 @@ paths:
         "200":
           description: 取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.AgentResponse'
+            $ref: '#/definitions/response.AgentResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: AI Agentが見つかりません
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: AI Agent取得
@@ -1390,30 +1520,30 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.UpdateAgentRequest'
+          $ref: '#/definitions/request.UpdateAgentRequest'
       produces:
       - application/json
       responses:
         "200":
           description: 更新成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.AgentResponse'
+            $ref: '#/definitions/response.AgentResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "403":
           description: 権限エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: AI Agentが見つかりません
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: AI Agent更新
@@ -1436,23 +1566,23 @@ paths:
         "200":
           description: 取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.AgentServicesResponse'
+            $ref: '#/definitions/response.AgentServicesResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "403":
           description: 権限エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: AI Agentが見つかりません
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: AI Agentサービス一覧取得
@@ -1473,30 +1603,30 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_domain_service.CreateAIAgentServiceInput'
+          $ref: '#/definitions/service.CreateAIAgentServiceInput'
       produces:
       - application/json
       responses:
         "201":
           description: 追加成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.AgentServiceResponse'
+            $ref: '#/definitions/response.AgentServiceResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "403":
           description: 権限エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: AI Agentが見つかりません
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: AI Agentサービス追加
@@ -1526,19 +1656,19 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "403":
           description: 権限エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: AI Agentまたはサービスが見つかりません
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: AI Agentサービス削除
@@ -1564,33 +1694,55 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_domain_service.UpdateAIAgentServiceInput'
+          $ref: '#/definitions/service.UpdateAIAgentServiceInput'
       produces:
       - application/json
       responses:
         "200":
           description: 更新成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.AgentServiceResponse'
+            $ref: '#/definitions/response.AgentServiceResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "403":
           description: 権限エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: AI Agentまたはサービスが見つかりません
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: AI Agentサービス更新
+      tags:
+      - AI Agent
+  /api/v1/ai-agents/{id}/voice-call/webrtc:
+    post:
+      consumes:
+      - text/plain
+      parameters:
+      - description: Agent ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: SDP answer
+          schema:
+            type: string
+      security:
+      - BearerAuth: []
+      summary: エージェント音声通話（WebRTC SDP シグナリング）
       tags:
       - AI Agent
   /api/v1/chat-pins:
@@ -1604,15 +1756,15 @@ paths:
         "200":
           description: 取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ChatPinsResponse'
+            $ref: '#/definitions/response.ChatPinsResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: チャットピン一覧取得
@@ -1649,15 +1801,15 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: チャットピン解除
@@ -1693,23 +1845,23 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "403":
           description: 権限エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: 対象が見つかりません
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: チャットピン留め
@@ -1726,15 +1878,15 @@ paths:
         "200":
           description: 取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ConversationsListResponse'
+            $ref: '#/definitions/response.ConversationsListResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: 会話一覧取得
@@ -1750,26 +1902,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.GetOrCreateConversationRequest'
+          $ref: '#/definitions/request.GetOrCreateConversationRequest'
       produces:
       - application/json
       responses:
         "200":
           description: 取得/作成成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ConversationResponse'
+            $ref: '#/definitions/response.ConversationResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: 会話取得/作成
@@ -1796,7 +1948,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.UpdateToolPositionsRequest'
+          $ref: '#/definitions/request.UpdateToolPositionsRequest'
       produces:
       - application/json
       responses:
@@ -1809,19 +1961,19 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: 会話またはメッセージが見つからない
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: ツール位置情報更新
@@ -1849,19 +2001,19 @@ paths:
         "200":
           description: 取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.MessagesResponse'
+            $ref: '#/definitions/response.MessagesResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: メッセージ履歴取得
@@ -1882,26 +2034,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.SendMessageRequest'
+          $ref: '#/definitions/request.SendMessageRequest'
       produces:
       - application/json
       responses:
         "200":
           description: 送信成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.SendMessageResponse'
+            $ref: '#/definitions/response.SendMessageResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: メッセージ送信
@@ -1923,26 +2075,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.CompleteClientInferenceRequest'
+          $ref: '#/definitions/request.CompleteClientInferenceRequest'
       produces:
       - application/json
       responses:
         "200":
           description: 保存成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.MessageResponse'
+            $ref: '#/definitions/response.MessageResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: クライアント推論結果の保存
@@ -1969,23 +2121,23 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.SuggestedQuestionsResponse'
+            $ref: '#/definitions/response.SuggestedQuestionsResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "503":
           description: Service Unavailable
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: 1対1会話の質問候補を生成
@@ -2002,26 +2154,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.SendAgentIntroductionRequest'
+          $ref: '#/definitions/request.SendAgentIntroductionRequest'
       produces:
       - application/json
       responses:
         "200":
           description: 送信成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.SendMessageResponse'
+            $ref: '#/definitions/response.SendMessageResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: AIエージェント自己紹介送信
@@ -2036,15 +2188,15 @@ paths:
         "200":
           description: 取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.GroupChatsListResponse'
+            $ref: '#/definitions/response.GroupChatsListResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: グループチャット一覧取得
@@ -2060,26 +2212,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.CreateGroupChatRequest'
+          $ref: '#/definitions/request.CreateGroupChatRequest'
       produces:
       - application/json
       responses:
         "201":
           description: 作成成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.GroupChatResponse'
+            $ref: '#/definitions/response.GroupChatResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: グループチャット作成
@@ -2102,15 +2254,15 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: グループチャット削除
@@ -2130,23 +2282,23 @@ paths:
         "200":
           description: 取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.GroupChatResponse'
+            $ref: '#/definitions/response.GroupChatResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: 見つかりません
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: グループチャット詳細取得
@@ -2167,26 +2319,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.UpdateGroupChatRequest'
+          $ref: '#/definitions/request.UpdateGroupChatRequest'
       produces:
       - application/json
       responses:
         "200":
           description: 更新成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.GroupChatResponse'
+            $ref: '#/definitions/response.GroupChatResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: グループチャット更新
@@ -2220,27 +2372,27 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "403":
           description: 権限エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: グループチャットが見つかりません
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "413":
           description: ファイルサイズ超過
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: グループチャットアイコンアップロード
@@ -2262,26 +2414,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.AddMemberRequest'
+          $ref: '#/definitions/request.AddMemberRequest'
       produces:
       - application/json
       responses:
         "201":
           description: 追加成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.GroupMemberResponse'
+            $ref: '#/definitions/response.GroupMemberResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: メンバー追加
@@ -2309,15 +2461,15 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: メンバー削除
@@ -2339,7 +2491,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.ReorderMembersRequest'
+          $ref: '#/definitions/request.ReorderMembersRequest'
       produces:
       - application/json
       responses:
@@ -2348,15 +2500,15 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: メンバー順序変更
@@ -2386,19 +2538,19 @@ paths:
         "200":
           description: 取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.GroupMessagesResponse'
+            $ref: '#/definitions/response.GroupMessagesResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: メッセージ履歴取得
@@ -2426,15 +2578,15 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: メッセージ処理キャンセル
@@ -2456,7 +2608,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.SendGroupMessageRequest'
+          $ref: '#/definitions/request.SendGroupMessageRequest'
       produces:
       - text/event-stream
       responses:
@@ -2465,15 +2617,15 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: メッセージ送信（ストリーミング）
@@ -2500,28 +2652,173 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.SuggestedQuestionsResponse'
+            $ref: '#/definitions/response.SuggestedQuestionsResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "503":
           description: Service Unavailable
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: グループチャットの質問候補を生成
       tags:
       - group-chats
+  /api/v1/plaza:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.PlazaResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場を取得（未作成なら作成・メンバー同期）
+      tags:
+      - Plaza
+  /api/v1/plaza/members/{memberId}/attendance:
+    patch:
+      description: 出席状態を反転し、オンライン左・オフライン右になるよう表示順を再採番する
+      parameters:
+      - description: 広場メンバーID（group_chat_members.id）
+        in: path
+        name: memberId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.PlazaMembersResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場メンバーの出席状態を切り替え
+      tags:
+      - Plaza
+  /api/v1/plaza/messages/stream:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        発言を保存し、司会が1発言ごとにオンラインのゲスト（または司会自身）から次の話し手を決めて、
+        クライアントが接続を切る（停止する）まで会話を続ける。
+        イベント: user_message_saved, turn_start, turn_chunk, turn_complete, turn_failed, conversation_end, error
+      parameters:
+      - description: 発言内容
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.SendPlazaMessageRequest'
+      produces:
+      - text/event-stream
+      responses:
+        "200":
+          description: ストリーミング成功
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場に発言（ストリーミング）
+      tags:
+      - Plaza
+  /api/v1/plaza/settings:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.PlazaSettingsResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場の会話設定を取得
+      tags:
+      - Plaza
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 会話設定（全項目）
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdatePlazaSettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.PlazaSettingsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場の会話設定を更新
+      tags:
+      - Plaza
+  /api/v1/plaza/topic-breaks:
+    get:
+      description: ログ上に「ここから新しい話題」の線を描くための区切り（古い順、直近50件）
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.PlazaTopicBreaksResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場の話題の区切り一覧
+      tags:
+      - Plaza
+    post:
+      description: |-
+        区切りより前の発言はログに残したまま、司会とゲストには見せないようにする。
+        区切りの後にまだ発言がなければ、新しく作らず直前の区切りを返す
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/http.PlazaTopicBreakResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 広場で新しい話題を始める
+      tags:
+      - Plaza
   /api/v1/prompts/enhance:
     post:
       consumes:
@@ -2533,30 +2830,30 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.EnhancePromptRequest'
+          $ref: '#/definitions/request.EnhancePromptRequest'
       produces:
       - application/json
       responses:
         "200":
           description: 強化成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.EnhancePromptResponse'
+            $ref: '#/definitions/response.EnhancePromptResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "503":
           description: LLM APIエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: プロンプト強化
@@ -2616,7 +2913,7 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/backend-go_internal_domain_service.ServiceConfig'
+              $ref: '#/definitions/service.ServiceConfig'
             type: array
       summary: サービス設定一覧取得
       tags:
@@ -2631,14 +2928,14 @@ paths:
         name: input
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_domain_service.CreateServiceConfigInput'
+          $ref: '#/definitions/service.CreateServiceConfigInput'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/backend-go_internal_domain_service.ServiceConfig'
+            $ref: '#/definitions/service.ServiceConfig'
       summary: サービス設定作成
       tags:
       - Services
@@ -2677,7 +2974,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/backend-go_internal_domain_service.ServiceConfig'
+            $ref: '#/definitions/service.ServiceConfig'
       summary: サービス設定取得
       tags:
       - Services
@@ -2696,14 +2993,14 @@ paths:
         name: input
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_domain_service.UpdateServiceConfigInput'
+          $ref: '#/definitions/service.UpdateServiceConfigInput'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/backend-go_internal_domain_service.ServiceConfig'
+            $ref: '#/definitions/service.ServiceConfig'
       summary: サービス設定更新
       tags:
       - Services
@@ -2718,7 +3015,7 @@ paths:
         name: input
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_domain_service.ValidateServiceAuthInput'
+          $ref: '#/definitions/service.ValidateServiceAuthInput'
       produces:
       - application/json
       responses:
@@ -2753,19 +3050,19 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "413":
           description: ファイルサイズ超過
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: エージェントアバターアップロード（作成時）
@@ -2799,27 +3096,27 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "403":
           description: 権限エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: エージェントが見つかりません
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "413":
           description: ファイルサイズ超過
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: エージェントアバターアップロード
@@ -2842,23 +3139,23 @@ paths:
         "200":
           description: アップロード成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.UserResponse'
+            $ref: '#/definitions/response.UserResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "413":
           description: ファイルサイズ超過
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: ユーザーアバターアップロード
@@ -2887,19 +3184,19 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "413":
           description: ファイルサイズ超過
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: グループチャットアイコンアップロード（作成時）
@@ -2921,11 +3218,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: Stripe Webhookを処理
       tags:
       - webhook
@@ -2940,7 +3237,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.ConfirmForgotPasswordRequest'
+          $ref: '#/definitions/request.ConfirmForgotPasswordRequest'
       produces:
       - application/json
       responses:
@@ -2953,7 +3250,7 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: パスワードリセット確認
       tags:
       - Auth
@@ -2968,18 +3265,18 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.ConfirmSignUpRequest'
+          $ref: '#/definitions/request.ConfirmSignUpRequest'
       produces:
       - application/json
       responses:
         "200":
           description: 確認成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.MessageResponse'
+            $ref: '#/definitions/response.MessageResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: ユーザー登録確認
       tags:
       - Auth
@@ -2994,7 +3291,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.ForgotPasswordRequest'
+          $ref: '#/definitions/request.ForgotPasswordRequest'
       produces:
       - application/json
       responses:
@@ -3007,7 +3304,7 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: パスワードリセット要求
       tags:
       - Auth
@@ -3022,15 +3319,15 @@ paths:
         "200":
           description: トークンリフレッシュ成功（新しいトークンはCookieに保存）
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.MessageResponse'
+            $ref: '#/definitions/response.MessageResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: トークンリフレッシュ
       tags:
       - Auth
@@ -3045,7 +3342,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.ResendConfirmationCodeRequest'
+          $ref: '#/definitions/request.ResendConfirmationCodeRequest'
       produces:
       - application/json
       responses:
@@ -3058,7 +3355,7 @@ paths:
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: 確認コード再送信
       tags:
       - Auth
@@ -3073,22 +3370,22 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.SignInRequest'
+          $ref: '#/definitions/request.SignInRequest'
       produces:
       - application/json
       responses:
         "200":
           description: ログイン成功（トークンはCookieに保存）
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.AuthResultResponse'
+            $ref: '#/definitions/response.AuthResultResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: ユーザーログイン
       tags:
       - Auth
@@ -3103,11 +3400,11 @@ paths:
         "200":
           description: ログアウト成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.MessageResponse'
+            $ref: '#/definitions/response.MessageResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: ログアウト
       tags:
       - Auth
@@ -3122,22 +3419,22 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.SignUpRequest'
+          $ref: '#/definitions/request.SignUpRequest'
       produces:
       - application/json
       responses:
         "201":
           description: 登録成功（トークンはCookieに保存）
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.AuthResultResponse'
+            $ref: '#/definitions/response.AuthResultResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       summary: ユーザー登録
       tags:
       - Auth
@@ -3163,15 +3460,15 @@ paths:
         "200":
           description: ユーザー一覧取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.UsersResponse'
+            $ref: '#/definitions/response.UsersResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: ユーザー一覧取得
@@ -3194,19 +3491,19 @@ paths:
         "200":
           description: ユーザー取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.UserResponse'
+            $ref: '#/definitions/response.UserResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "404":
           description: ユーザーが見つかりません
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: ユーザーをIDで取得
@@ -3223,26 +3520,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.ChangeEmailRequest'
+          $ref: '#/definitions/request.ChangeEmailRequest'
       produces:
       - application/json
       responses:
         "200":
           description: 変更成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.UserResponse'
+            $ref: '#/definitions/response.UserResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: メールアドレス変更
@@ -3259,11 +3556,11 @@ paths:
         "200":
           description: プロフィール取得成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.UserResponse'
+            $ref: '#/definitions/response.UserResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: プロフィール取得
@@ -3279,26 +3576,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/backend-go_internal_handler_http_request.UpdateProfileRequest'
+          $ref: '#/definitions/request.UpdateProfileRequest'
       produces:
       - application/json
       responses:
         "200":
           description: 更新成功
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.UserResponse'
+            $ref: '#/definitions/response.UserResponse'
         "400":
           description: バリデーションエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "401":
           description: 認証エラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
         "500":
           description: サーバーエラー
           schema:
-            $ref: '#/definitions/backend-go_internal_handler_http_response.ErrorResponse'
+            $ref: '#/definitions/response.ErrorResponse'
       security:
       - BearerAuth: []
       summary: プロフィール更新

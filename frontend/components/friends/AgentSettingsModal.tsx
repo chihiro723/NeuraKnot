@@ -16,8 +16,12 @@ import {
   Loader2,
   Trash2,
   Camera,
+  Phone,
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { VoiceAgentSettingsSection } from "@/components/friends/VoiceAgentSettingsSection";
+import { GREEN_RANGE_SLIDER_CLASS } from "@/lib/ui/green-range-slider";
+import { VOICE_MAX_RESPONSE_TOKENS_DEFAULT } from "@/lib/voice/voice-max-response-tokens";
 import { ModalOverlay } from "@/components/ui/ModalOverlay";
 import {
   updateAgent,
@@ -48,7 +52,7 @@ interface AgentSettingsModalProps {
   onSave: () => void;
 }
 
-type TabType = "basic" | "personality" | "llm" | "services";
+type TabType = "basic" | "personality" | "llm" | "voice" | "services";
 
 export function AgentSettingsModal({
   agent,
@@ -103,6 +107,7 @@ export function AgentSettingsModal({
     { id: "basic" as TabType, name: "基本情報", icon: User },
     { id: "personality" as TabType, name: "パーソナリティ", icon: Bot },
     { id: "llm" as TabType, name: "LLM設定", icon: Settings },
+    { id: "voice" as TabType, name: "音声通話", icon: Phone },
     { id: "services" as TabType, name: "サービス", icon: Wrench },
   ];
 
@@ -121,6 +126,12 @@ export function AgentSettingsModal({
         system_prompt: agent.system_prompt,
         tools_enabled: agent.tools_enabled,
         streaming_enabled: agent.streaming_enabled ?? true,
+        voice_enabled: agent.voice_enabled ?? true,
+        realtime_voice: agent.realtime_voice ?? "marin",
+        speech_speed: agent.speech_speed ?? 1,
+        voice_max_response_tokens:
+          agent.voice_max_response_tokens ?? VOICE_MAX_RESPONSE_TOKENS_DEFAULT,
+        voice_instructions: agent.voice_instructions ?? undefined,
       });
       setPendingAvatarBlob(null);
       setPreviewAvatarUrl(null);
@@ -876,7 +887,7 @@ export function AgentSettingsModal({
                           parseFloat(e.target.value),
                         )
                       }
-                      className="w-full accent-green-500"
+                      className={GREEN_RANGE_SLIDER_CLASS}
                     />
                   )}
                 </div>
@@ -922,6 +933,16 @@ export function AgentSettingsModal({
                   </label>
                 </div>
               </div>
+            )}
+
+            {activeTab === "voice" && (
+              <VoiceAgentSettingsSection
+                isWebLLM={formData.provider === "webllm"}
+                formData={formData}
+                onChange={(patch) =>
+                  setFormData((prev) => ({ ...prev, ...patch }))
+                }
+              />
             )}
 
             {/* サービスタブ */}

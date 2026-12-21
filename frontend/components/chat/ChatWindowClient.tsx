@@ -12,7 +12,7 @@ import type { ToolUsage } from "@/lib/types";
 export interface Message {
   id: string;
   content: string;
-  sender_type: "user" | "ai";
+  sender_type: "user" | "ai" | "facilitator";
   sender_id: string;
   sender_name?: string;
   sender_icon?: string;

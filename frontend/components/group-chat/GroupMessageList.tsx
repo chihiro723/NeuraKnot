@@ -34,11 +34,10 @@ export function GroupMessageList({
   }, [streamingTools]);
 
 
+  // 初回表示だけ最下部へ。AI の生成や新着では画面を動かさない
   useEffect(() => {
-    // 新しいメッセージが来たら自動スクロール
-    console.log("[GroupMessageList] Scrolling to bottom");
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length, streamingContent]);
+    bottomRef.current?.scrollIntoView({ behavior: "instant" });
+  }, []);
 
   if (messages.length === 0 && !streamingAgentId) {
     return (

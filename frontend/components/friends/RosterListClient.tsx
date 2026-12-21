@@ -21,6 +21,8 @@ interface RosterListClientProps {
       message_count?: number;
       last_chat_at?: string;
       created_at: string;
+      provider?: string;
+      voice_enabled?: boolean;
     }>;
   } | null;
   initialGroupChats?: {
@@ -84,6 +86,8 @@ export function RosterListClient({
               : "まだメッセージがありません",
           last_message_at: agent.last_chat_at || agent.created_at,
           unread_count: 0,
+          provider: agent.provider,
+          voice_enabled: agent.voice_enabled,
         });
       });
     }
@@ -293,76 +297,77 @@ function FriendItem({ friend, onSelect, isSelected }: FriendItemProps) {
     return date.toLocaleDateString("ja-JP", { month: "short", day: "numeric" });
   };
 
+  const messageCountLabel =
+    friend.last_message?.includes("メッセージ数:") === true
+      ? `${friend.last_message.replace("メッセージ数: ", "")}件`
+      : null;
+
   return (
-    <button
-      onClick={onSelect}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect();
-        }
-      }}
-      aria-label={`${friend.name}の詳細を表示${
-        friend.description ? `。${friend.description}` : ""
-      }`}
-      aria-current={isSelected ? "true" : "false"}
+    <div
       className={cn(
-        "relative p-3 w-full text-left transition-all lg:border-b lg:border-gray-100 dark:lg:border-gray-800 last:border-b-0 focus:outline-none",
+        "relative flex items-center gap-1 p-3 w-full transition-all lg:border-b lg:border-gray-100 dark:lg:border-gray-800 last:border-b-0",
         isSelected
           ? "bg-green-50 border-l-2 border-green-500 dark:bg-green-900/20 dark:border-green-400"
-          : "hover:bg-gray-50 dark:hover:bg-gray-800/50"
+          : "hover:bg-gray-50 dark:hover:bg-gray-800/50",
       )}
     >
-      {/* メッセージ数（右上） */}
-      {friend.type === "ai" &&
-        friend.last_message &&
-        friend.last_message.includes("メッセージ数:") && (
-          <span className="absolute top-2 right-2 text-xs font-medium text-green-600 dark:text-green-400">
-            {friend.last_message.replace("メッセージ数: ", "")}件
-          </span>
-        )}
-      {friend.type === "group" &&
-        friend.last_message &&
-        friend.last_message.includes("メッセージ数:") && (
-          <span className="absolute top-2 right-2 text-xs font-medium text-green-600 dark:text-green-400">
-            {friend.last_message.replace("メッセージ数: ", "")}件
-          </span>
-        )}
+      <button
+        type="button"
+        onClick={onSelect}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelect();
+          }
+        }}
+        aria-label={`${friend.name}の詳細を表示${
+          friend.description ? `。${friend.description}` : ""
+        }`}
+        aria-current={isSelected ? "true" : "false"}
+        className="flex flex-1 items-center min-w-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 rounded-md"
+      >
+        <div className="flex items-center space-x-3 min-w-0 flex-1">
+          <div className="relative flex-shrink-0">
+            <Avatar
+              src={friend.avatar_url}
+              alt={friend.name}
+              name={friend.name}
+              type={friend.type === "group" ? "human" : friend.type}
+              size="list"
+            />
+          </div>
 
-      <div className="flex items-center space-x-3">
-        {/* アバター */}
-        <div className="relative flex-shrink-0">
-          <Avatar
-            src={friend.avatar_url}
-            alt={friend.name}
-            name={friend.name}
-            type={friend.type === "group" ? "human" : friend.type}
-            size="list"
-          />
-        </div>
-
-        {/* 友だち情報 */}
-        <div className="flex-1 pr-16 min-w-0">
-          <div className="flex items-baseline gap-3 mb-0.5">
-            <h3 className="text-sm font-semibold text-gray-900 truncate dark:text-white">
-              {friend.name}
-              {friend.type === "group" && friend.member_count !== undefined && (
-                <span className="ml-1 font-normal text-gray-900 dark:text-white">
-                  ({friend.member_count + 1})
+          <div className="flex-1 min-w-0 pr-2">
+            <div className="flex items-baseline gap-3 mb-0.5">
+              <h3 className="text-sm font-semibold text-gray-900 truncate dark:text-white">
+                {friend.name}
+                {friend.type === "group" &&
+                  friend.member_count !== undefined && (
+                    <span className="ml-1 font-normal text-gray-900 dark:text-white">
+                      ({friend.member_count + 1})
+                    </span>
+                  )}
+              </h3>
+              {friend.type === "ai" && friend.personality_preset && (
+                <span className="flex-shrink-0 text-xs text-green-600 dark:text-green-400">
+                  {getPersonalityLabel(friend.personality_preset)}
                 </span>
               )}
-            </h3>
-            {friend.type === "ai" && friend.personality_preset && (
-              <span className="flex-shrink-0 text-xs text-green-600 dark:text-green-400">
-                {getPersonalityLabel(friend.personality_preset)}
-              </span>
-            )}
+            </div>
+            <p className="text-xs text-gray-600 truncate dark:text-gray-400">
+              {friend.description || "説明がありません"}
+            </p>
           </div>
-          <p className="text-xs text-gray-600 truncate dark:text-gray-400">
-            {friend.description || "説明がありません"}
-          </p>
         </div>
+      </button>
+
+      <div className="flex flex-shrink-0 flex-col items-end gap-1">
+        {messageCountLabel && (friend.type === "ai" || friend.type === "group") && (
+          <span className="text-xs font-medium text-green-600 dark:text-green-400">
+            {messageCountLabel}
+          </span>
+        )}
       </div>
-    </button>
+    </div>
   );
 }
