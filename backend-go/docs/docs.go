@@ -56,25 +56,25 @@ const docTemplate = `{
                     "200": {
                         "description": "統計データ取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.AnalyticsResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.AnalyticsResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -93,19 +93,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/response.TokenLimitCheckResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.TokenLimitCheckResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -130,7 +130,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.CreateCheckoutSessionRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.CreateCheckoutSessionRequest"
                         }
                     }
                 ],
@@ -138,19 +138,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/response.CheckoutSessionResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.CheckoutSessionResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -175,7 +175,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.CreateBillingPortalSessionRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.CreateBillingPortalSessionRequest"
                         }
                     }
                 ],
@@ -183,19 +183,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/response.BillingPortalSessionResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.BillingPortalSessionResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -226,13 +226,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -257,7 +257,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.ChangeSubscriptionPlanRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.ChangeSubscriptionPlanRequest"
                         }
                     }
                 ],
@@ -274,13 +274,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -301,14 +301,14 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/response.TierLimitsResponse"
+                                "$ref": "#/definitions/backend-go_internal_handler_http_response.TierLimitsResponse"
                             }
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -327,19 +327,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/response.TokenUsageResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.TokenUsageResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -367,19 +367,19 @@ const docTemplate = `{
                     "200": {
                         "description": "取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.AgentsResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.AgentsResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -408,7 +408,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.CreateAgentRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.CreateAgentRequest"
                         }
                     }
                 ],
@@ -416,25 +416,25 @@ const docTemplate = `{
                     "201": {
                         "description": "作成成功",
                         "schema": {
-                            "$ref": "#/definitions/response.AgentResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.AgentResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -471,25 +471,25 @@ const docTemplate = `{
                     "200": {
                         "description": "取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.AgentResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.AgentResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "AI Agentが見つかりません",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -525,7 +525,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.UpdateAgentRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.UpdateAgentRequest"
                         }
                     }
                 ],
@@ -533,31 +533,31 @@ const docTemplate = `{
                     "200": {
                         "description": "更新成功",
                         "schema": {
-                            "$ref": "#/definitions/response.AgentResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.AgentResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "403": {
                         "description": "権限エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "AI Agentが見つかりません",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -590,25 +590,25 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "403": {
                         "description": "権限エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "AI Agentが見つかりません",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -645,31 +645,31 @@ const docTemplate = `{
                     "200": {
                         "description": "取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.AgentServicesResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.AgentServicesResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "403": {
                         "description": "権限エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "AI Agentが見つかりません",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -705,7 +705,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/service.CreateAIAgentServiceInput"
+                            "$ref": "#/definitions/backend-go_internal_domain_service.CreateAIAgentServiceInput"
                         }
                     }
                 ],
@@ -713,31 +713,31 @@ const docTemplate = `{
                     "201": {
                         "description": "追加成功",
                         "schema": {
-                            "$ref": "#/definitions/response.AgentServiceResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.AgentServiceResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "403": {
                         "description": "権限エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "AI Agentが見つかりません",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -782,7 +782,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/service.UpdateAIAgentServiceInput"
+                            "$ref": "#/definitions/backend-go_internal_domain_service.UpdateAIAgentServiceInput"
                         }
                     }
                 ],
@@ -790,31 +790,31 @@ const docTemplate = `{
                     "200": {
                         "description": "更新成功",
                         "schema": {
-                            "$ref": "#/definitions/response.AgentServiceResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.AgentServiceResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "403": {
                         "description": "権限エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "AI Agentまたはサービスが見つかりません",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -859,25 +859,25 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "403": {
                         "description": "権限エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "AI Agentまたはサービスが見つかりません",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -941,19 +941,19 @@ const docTemplate = `{
                     "200": {
                         "description": "取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.ChatPinsResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ChatPinsResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1010,31 +1010,31 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "403": {
                         "description": "権限エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "対象が見つかりません",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1089,19 +1089,19 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1129,19 +1129,19 @@ const docTemplate = `{
                     "200": {
                         "description": "取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.ConversationsListResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ConversationsListResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1170,7 +1170,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.GetOrCreateConversationRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.GetOrCreateConversationRequest"
                         }
                     }
                 ],
@@ -1178,25 +1178,25 @@ const docTemplate = `{
                     "200": {
                         "description": "取得/作成成功",
                         "schema": {
-                            "$ref": "#/definitions/response.ConversationResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ConversationResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1227,7 +1227,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.SendAgentIntroductionRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.SendAgentIntroductionRequest"
                         }
                     }
                 ],
@@ -1235,25 +1235,25 @@ const docTemplate = `{
                     "200": {
                         "description": "送信成功",
                         "schema": {
-                            "$ref": "#/definitions/response.SendMessageResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.SendMessageResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1298,7 +1298,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.UpdateToolPositionsRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.UpdateToolPositionsRequest"
                         }
                     }
                 ],
@@ -1315,25 +1315,25 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "会話またはメッセージが見つからない",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1377,25 +1377,25 @@ const docTemplate = `{
                     "200": {
                         "description": "取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.MessagesResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.MessagesResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1431,7 +1431,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.SendMessageRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.SendMessageRequest"
                         }
                     }
                 ],
@@ -1439,25 +1439,25 @@ const docTemplate = `{
                     "200": {
                         "description": "送信成功",
                         "schema": {
-                            "$ref": "#/definitions/response.SendMessageResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.SendMessageResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1495,7 +1495,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.CompleteClientInferenceRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.CompleteClientInferenceRequest"
                         }
                     }
                 ],
@@ -1503,25 +1503,25 @@ const docTemplate = `{
                     "200": {
                         "description": "保存成功",
                         "schema": {
-                            "$ref": "#/definitions/response.MessageResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.MessageResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1564,31 +1564,31 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/response.SuggestedQuestionsResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.SuggestedQuestionsResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "503": {
                         "description": "Service Unavailable",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1613,19 +1613,19 @@ const docTemplate = `{
                     "200": {
                         "description": "取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.GroupChatsListResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupChatsListResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1654,7 +1654,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.CreateGroupChatRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.CreateGroupChatRequest"
                         }
                     }
                 ],
@@ -1662,25 +1662,25 @@ const docTemplate = `{
                     "201": {
                         "description": "作成成功",
                         "schema": {
-                            "$ref": "#/definitions/response.GroupChatResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupChatResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1714,31 +1714,31 @@ const docTemplate = `{
                     "200": {
                         "description": "取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.GroupChatResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupChatResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "見つかりません",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1774,7 +1774,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.UpdateGroupChatRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.UpdateGroupChatRequest"
                         }
                     }
                 ],
@@ -1782,25 +1782,25 @@ const docTemplate = `{
                     "200": {
                         "description": "更新成功",
                         "schema": {
-                            "$ref": "#/definitions/response.GroupChatResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupChatResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1835,19 +1835,19 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1900,37 +1900,37 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "403": {
                         "description": "権限エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "グループチャットが見つかりません",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "413": {
                         "description": "ファイルサイズ超過",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -1968,7 +1968,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.AddMemberRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.AddMemberRequest"
                         }
                     }
                 ],
@@ -1976,25 +1976,25 @@ const docTemplate = `{
                     "201": {
                         "description": "追加成功",
                         "schema": {
-                            "$ref": "#/definitions/response.GroupMemberResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupMemberResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2032,7 +2032,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.ReorderMembersRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.ReorderMembersRequest"
                         }
                     }
                 ],
@@ -2043,19 +2043,19 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2099,19 +2099,19 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2158,25 +2158,25 @@ const docTemplate = `{
                     "200": {
                         "description": "取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.GroupMessagesResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupMessagesResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2214,7 +2214,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.SendGroupMessageRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.SendGroupMessageRequest"
                         }
                     }
                 ],
@@ -2225,19 +2225,19 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2281,19 +2281,19 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2336,31 +2336,31 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/response.SuggestedQuestionsResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.SuggestedQuestionsResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "503": {
                         "description": "Service Unavailable",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2381,7 +2381,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.PlazaResponse"
+                            "$ref": "#/definitions/internal_handler_http.PlazaResponse"
                         }
                     }
                 }
@@ -2412,13 +2412,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.PlazaMembersResponse"
+                            "$ref": "#/definitions/internal_handler_http.PlazaMembersResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2449,7 +2449,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.SendPlazaMessageRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.SendPlazaMessageRequest"
                         }
                     }
                 ],
@@ -2460,7 +2460,7 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2481,13 +2481,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.PlazaSettingsResponse"
+                            "$ref": "#/definitions/internal_handler_http.PlazaSettingsResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2515,7 +2515,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.UpdatePlazaSettingsRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.UpdatePlazaSettingsRequest"
                         }
                     }
                 ],
@@ -2523,19 +2523,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.PlazaSettingsResponse"
+                            "$ref": "#/definitions/internal_handler_http.PlazaSettingsResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2557,13 +2557,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.PlazaTopicBreaksResponse"
+                            "$ref": "#/definitions/internal_handler_http.PlazaTopicBreaksResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2583,13 +2583,13 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/http.PlazaTopicBreakResponse"
+                            "$ref": "#/definitions/internal_handler_http.PlazaTopicBreakResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2620,7 +2620,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.EnhancePromptRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.EnhancePromptRequest"
                         }
                     }
                 ],
@@ -2628,31 +2628,31 @@ const docTemplate = `{
                     "200": {
                         "description": "強化成功",
                         "schema": {
-                            "$ref": "#/definitions/response.EnhancePromptResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.EnhancePromptResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "503": {
                         "description": "LLM APIエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -2704,7 +2704,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/service.ServiceConfig"
+                                "$ref": "#/definitions/backend-go_internal_domain_service.ServiceConfig"
                             }
                         }
                     }
@@ -2729,7 +2729,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/service.CreateServiceConfigInput"
+                            "$ref": "#/definitions/backend-go_internal_domain_service.CreateServiceConfigInput"
                         }
                     }
                 ],
@@ -2737,7 +2737,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/service.ServiceConfig"
+                            "$ref": "#/definitions/backend-go_internal_domain_service.ServiceConfig"
                         }
                     }
                 }
@@ -2769,7 +2769,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/service.ServiceConfig"
+                            "$ref": "#/definitions/backend-go_internal_domain_service.ServiceConfig"
                         }
                     }
                 }
@@ -2800,7 +2800,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/service.UpdateServiceConfigInput"
+                            "$ref": "#/definitions/backend-go_internal_domain_service.UpdateServiceConfigInput"
                         }
                     }
                 ],
@@ -2808,7 +2808,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/service.ServiceConfig"
+                            "$ref": "#/definitions/backend-go_internal_domain_service.ServiceConfig"
                         }
                     }
                 }
@@ -2861,7 +2861,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/service.ValidateServiceAuthInput"
+                            "$ref": "#/definitions/backend-go_internal_domain_service.ValidateServiceAuthInput"
                         }
                     }
                 ],
@@ -2952,25 +2952,25 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "413": {
                         "description": "ファイルサイズ超過",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3023,37 +3023,37 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "403": {
                         "description": "権限エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "エージェントが見つかりません",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "413": {
                         "description": "ファイルサイズ超過",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3090,31 +3090,31 @@ const docTemplate = `{
                     "200": {
                         "description": "アップロード成功",
                         "schema": {
-                            "$ref": "#/definitions/response.UserResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.UserResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "413": {
                         "description": "ファイルサイズ超過",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3160,25 +3160,25 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "413": {
                         "description": "ファイルサイズ超過",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3209,13 +3209,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3241,7 +3241,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.ConfirmForgotPasswordRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.ConfirmForgotPasswordRequest"
                         }
                     }
                 ],
@@ -3258,7 +3258,7 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3284,7 +3284,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.ConfirmSignUpRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.ConfirmSignUpRequest"
                         }
                     }
                 ],
@@ -3292,13 +3292,13 @@ const docTemplate = `{
                     "200": {
                         "description": "確認成功",
                         "schema": {
-                            "$ref": "#/definitions/response.MessageResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.MessageResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3324,7 +3324,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.ForgotPasswordRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.ForgotPasswordRequest"
                         }
                     }
                 ],
@@ -3341,7 +3341,7 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3364,19 +3364,19 @@ const docTemplate = `{
                     "200": {
                         "description": "トークンリフレッシュ成功（新しいトークンはCookieに保存）",
                         "schema": {
-                            "$ref": "#/definitions/response.MessageResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.MessageResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3402,7 +3402,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.ResendConfirmationCodeRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.ResendConfirmationCodeRequest"
                         }
                     }
                 ],
@@ -3419,7 +3419,7 @@ const docTemplate = `{
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3445,7 +3445,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.SignInRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.SignInRequest"
                         }
                     }
                 ],
@@ -3453,19 +3453,19 @@ const docTemplate = `{
                     "200": {
                         "description": "ログイン成功（トークンはCookieに保存）",
                         "schema": {
-                            "$ref": "#/definitions/response.AuthResultResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.AuthResultResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3488,13 +3488,13 @@ const docTemplate = `{
                     "200": {
                         "description": "ログアウト成功",
                         "schema": {
-                            "$ref": "#/definitions/response.MessageResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.MessageResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3520,7 +3520,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.SignUpRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.SignUpRequest"
                         }
                     }
                 ],
@@ -3528,19 +3528,19 @@ const docTemplate = `{
                     "201": {
                         "description": "登録成功（トークンはCookieに保存）",
                         "schema": {
-                            "$ref": "#/definitions/response.AuthResultResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.AuthResultResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3584,19 +3584,19 @@ const docTemplate = `{
                     "200": {
                         "description": "ユーザー一覧取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.UsersResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.UsersResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3627,7 +3627,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.ChangeEmailRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.ChangeEmailRequest"
                         }
                     }
                 ],
@@ -3635,25 +3635,25 @@ const docTemplate = `{
                     "200": {
                         "description": "変更成功",
                         "schema": {
-                            "$ref": "#/definitions/response.UserResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.UserResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3681,13 +3681,13 @@ const docTemplate = `{
                     "200": {
                         "description": "プロフィール取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.UserResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.UserResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3716,7 +3716,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.UpdateProfileRequest"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_request.UpdateProfileRequest"
                         }
                     }
                 ],
@@ -3724,25 +3724,25 @@ const docTemplate = `{
                     "200": {
                         "description": "更新成功",
                         "schema": {
-                            "$ref": "#/definitions/response.UserResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.UserResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "サーバーエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3779,25 +3779,25 @@ const docTemplate = `{
                     "200": {
                         "description": "ユーザー取得成功",
                         "schema": {
-                            "$ref": "#/definitions/response.UserResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.UserResponse"
                         }
                     },
                     "400": {
                         "description": "バリデーションエラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "認証エラー",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "ユーザーが見つかりません",
                         "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
+                            "$ref": "#/definitions/backend-go_internal_handler_http_response.ErrorResponse"
                         }
                     }
                 }
@@ -3805,80 +3805,130 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "http.PlazaMembersResponse": {
+        "backend-go_internal_domain_service.CreateAIAgentServiceInput": {
             "type": "object",
+            "required": [
+                "service_class"
+            ],
             "properties": {
-                "members": {
+                "enabled": {
+                    "type": "boolean"
+                },
+                "selected_tools": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.GroupMemberResponse"
+                        "type": "string"
                     }
-                }
-            }
-        },
-        "http.PlazaResponse": {
-            "type": "object",
-            "properties": {
-                "plaza": {
-                    "$ref": "#/definitions/response.GroupChatResponse"
-                }
-            }
-        },
-        "http.PlazaSettingsResponse": {
-            "type": "object",
-            "properties": {
-                "auto_stop_turns": {
-                    "type": "integer"
                 },
-                "energy": {
+                "service_class": {
                     "type": "string"
                 },
-                "facilitator_persona": {
-                    "type": "string"
-                },
-                "facilitator_presence": {
-                    "type": "string"
-                },
-                "mode": {
-                    "type": "string"
-                },
-                "speech_length": {
-                    "type": "string"
-                },
-                "tempo": {
-                    "type": "string"
-                },
-                "topic": {
-                    "type": "string"
-                },
-                "user_involvement": {
+                "tool_selection_mode": {
+                    "description": "\"all\" or \"selected\"",
                     "type": "string"
                 }
             }
         },
-        "http.PlazaTopicBreakResponse": {
+        "backend-go_internal_domain_service.CreateServiceConfigInput": {
+            "type": "object",
+            "required": [
+                "service_class"
+            ],
+            "properties": {
+                "auth": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "config": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "service_class": {
+                    "type": "string"
+                }
+            }
+        },
+        "backend-go_internal_domain_service.ServiceConfig": {
             "type": "object",
             "properties": {
+                "auth": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "config": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
                 "created_at": {
                     "type": "string"
                 },
                 "id": {
                     "type": "string"
+                },
+                "is_enabled": {
+                    "type": "boolean"
+                },
+                "service_class": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
                 }
             }
         },
-        "http.PlazaTopicBreaksResponse": {
+        "backend-go_internal_domain_service.UpdateAIAgentServiceInput": {
             "type": "object",
             "properties": {
-                "topic_breaks": {
+                "enabled": {
+                    "type": "boolean"
+                },
+                "selected_tools": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/http.PlazaTopicBreakResponse"
+                        "type": "string"
                     }
+                },
+                "tool_selection_mode": {
+                    "type": "string"
                 }
             }
         },
-        "request.AddMemberRequest": {
+        "backend-go_internal_domain_service.UpdateServiceConfigInput": {
+            "type": "object",
+            "properties": {
+                "auth": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "config": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "is_enabled": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "backend-go_internal_domain_service.ValidateServiceAuthInput": {
+            "type": "object",
+            "required": [
+                "auth",
+                "service_class"
+            ],
+            "properties": {
+                "auth": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "service_class": {
+                    "type": "string"
+                }
+            }
+        },
+        "backend-go_internal_handler_http_request.AddMemberRequest": {
             "type": "object",
             "required": [
                 "ai_agent_id"
@@ -3889,7 +3939,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.ChangeEmailRequest": {
+        "backend-go_internal_handler_http_request.ChangeEmailRequest": {
             "type": "object",
             "required": [
                 "email"
@@ -3900,7 +3950,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.ChangeSubscriptionPlanRequest": {
+        "backend-go_internal_handler_http_request.ChangeSubscriptionPlanRequest": {
             "type": "object",
             "required": [
                 "tier"
@@ -3912,7 +3962,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.CompleteClientInferenceRequest": {
+        "backend-go_internal_handler_http_request.CompleteClientInferenceRequest": {
             "type": "object",
             "required": [
                 "content"
@@ -3935,7 +3985,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.ConfirmForgotPasswordRequest": {
+        "backend-go_internal_handler_http_request.ConfirmForgotPasswordRequest": {
             "type": "object",
             "required": [
                 "confirmation_code",
@@ -3955,7 +4005,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.ConfirmSignUpRequest": {
+        "backend-go_internal_handler_http_request.ConfirmSignUpRequest": {
             "type": "object",
             "required": [
                 "confirmation_code",
@@ -3970,7 +4020,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.CreateAgentRequest": {
+        "backend-go_internal_handler_http_request.CreateAgentRequest": {
             "type": "object",
             "required": [
                 "name"
@@ -4006,7 +4056,7 @@ const docTemplate = `{
                     "description": "サービス設定",
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/request.ServiceConfigRequest"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_request.ServiceConfigRequest"
                     }
                 },
                 "speech_speed": {
@@ -4035,7 +4085,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.CreateBillingPortalSessionRequest": {
+        "backend-go_internal_handler_http_request.CreateBillingPortalSessionRequest": {
             "type": "object",
             "required": [
                 "return_url"
@@ -4047,7 +4097,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.CreateCheckoutSessionRequest": {
+        "backend-go_internal_handler_http_request.CreateCheckoutSessionRequest": {
             "type": "object",
             "required": [
                 "cancel_url",
@@ -4069,7 +4119,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.CreateGroupChatRequest": {
+        "backend-go_internal_handler_http_request.CreateGroupChatRequest": {
             "type": "object",
             "required": [
                 "member_ids",
@@ -4094,7 +4144,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.EnhancePromptRequest": {
+        "backend-go_internal_handler_http_request.EnhancePromptRequest": {
             "type": "object",
             "required": [
                 "current_prompt"
@@ -4106,7 +4156,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.ForgotPasswordRequest": {
+        "backend-go_internal_handler_http_request.ForgotPasswordRequest": {
             "type": "object",
             "required": [
                 "email"
@@ -4117,7 +4167,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.GetOrCreateConversationRequest": {
+        "backend-go_internal_handler_http_request.GetOrCreateConversationRequest": {
             "type": "object",
             "required": [
                 "ai_agent_id"
@@ -4128,7 +4178,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.ReorderMembersRequest": {
+        "backend-go_internal_handler_http_request.ReorderMembersRequest": {
             "type": "object",
             "required": [
                 "orders"
@@ -4143,7 +4193,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.ResendConfirmationCodeRequest": {
+        "backend-go_internal_handler_http_request.ResendConfirmationCodeRequest": {
             "type": "object",
             "required": [
                 "email"
@@ -4154,7 +4204,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.SendAgentIntroductionRequest": {
+        "backend-go_internal_handler_http_request.SendAgentIntroductionRequest": {
             "type": "object",
             "required": [
                 "ai_agent_id",
@@ -4169,7 +4219,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.SendGroupMessageRequest": {
+        "backend-go_internal_handler_http_request.SendGroupMessageRequest": {
             "type": "object",
             "required": [
                 "content",
@@ -4184,7 +4234,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.SendMessageRequest": {
+        "backend-go_internal_handler_http_request.SendMessageRequest": {
             "type": "object",
             "required": [
                 "content"
@@ -4195,7 +4245,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.SendPlazaMessageRequest": {
+        "backend-go_internal_handler_http_request.SendPlazaMessageRequest": {
             "type": "object",
             "required": [
                 "content"
@@ -4207,7 +4257,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.ServiceConfigRequest": {
+        "backend-go_internal_handler_http_request.ServiceConfigRequest": {
             "type": "object",
             "required": [
                 "service_class",
@@ -4229,7 +4279,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.SignInRequest": {
+        "backend-go_internal_handler_http_request.SignInRequest": {
             "type": "object",
             "required": [
                 "email",
@@ -4244,7 +4294,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.SignUpRequest": {
+        "backend-go_internal_handler_http_request.SignUpRequest": {
             "type": "object",
             "required": [
                 "display_name",
@@ -4266,7 +4316,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.UpdateAgentRequest": {
+        "backend-go_internal_handler_http_request.UpdateAgentRequest": {
             "type": "object",
             "properties": {
                 "avatar_url": {
@@ -4319,7 +4369,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.UpdateGroupChatRequest": {
+        "backend-go_internal_handler_http_request.UpdateGroupChatRequest": {
             "type": "object",
             "properties": {
                 "description": {
@@ -4336,7 +4386,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.UpdatePlazaSettingsRequest": {
+        "backend-go_internal_handler_http_request.UpdatePlazaSettingsRequest": {
             "type": "object",
             "required": [
                 "energy",
@@ -4386,7 +4436,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.UpdateProfileRequest": {
+        "backend-go_internal_handler_http_request.UpdateProfileRequest": {
             "type": "object",
             "required": [
                 "display_name"
@@ -4402,7 +4452,7 @@ const docTemplate = `{
                 }
             }
         },
-        "request.UpdateToolPositionsRequest": {
+        "backend-go_internal_handler_http_request.UpdateToolPositionsRequest": {
             "type": "object",
             "required": [
                 "positions"
@@ -4417,7 +4467,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.ActivityStatsResponse": {
+        "backend-go_internal_handler_http_response.ActivityStatsResponse": {
             "type": "object",
             "properties": {
                 "active_conversations": {
@@ -4432,7 +4482,7 @@ const docTemplate = `{
                 "daily_activity": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.DailyActivityPointResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.DailyActivityPointResponse"
                     }
                 },
                 "total_conversations": {
@@ -4446,7 +4496,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.AgentPerformanceResponse": {
+        "backend-go_internal_handler_http_response.AgentPerformanceResponse": {
             "type": "object",
             "properties": {
                 "agent_id": {
@@ -4469,7 +4519,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.AgentResponse": {
+        "backend-go_internal_handler_http_response.AgentResponse": {
             "type": "object",
             "properties": {
                 "avatar_url": {
@@ -4540,7 +4590,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.AgentServiceResponse": {
+        "backend-go_internal_handler_http_response.AgentServiceResponse": {
             "type": "object",
             "properties": {
                 "ai_agent_id": {
@@ -4569,24 +4619,24 @@ const docTemplate = `{
                 }
             }
         },
-        "response.AgentServicesResponse": {
+        "backend-go_internal_handler_http_response.AgentServicesResponse": {
             "type": "object",
             "properties": {
                 "services": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.AgentServiceResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.AgentServiceResponse"
                     }
                 }
             }
         },
-        "response.AgentsResponse": {
+        "backend-go_internal_handler_http_response.AgentsResponse": {
             "type": "object",
             "properties": {
                 "agents": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.AgentResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.AgentResponse"
                     }
                 },
                 "total": {
@@ -4594,41 +4644,41 @@ const docTemplate = `{
                 }
             }
         },
-        "response.AnalyticsResponse": {
+        "backend-go_internal_handler_http_response.AnalyticsResponse": {
             "type": "object",
             "properties": {
                 "activity_stats": {
-                    "$ref": "#/definitions/response.ActivityStatsResponse"
+                    "$ref": "#/definitions/backend-go_internal_handler_http_response.ActivityStatsResponse"
                 },
                 "agent_performance": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.AgentPerformanceResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.AgentPerformanceResponse"
                     }
                 },
                 "service_stats": {
-                    "$ref": "#/definitions/response.ServiceStatsResponse"
+                    "$ref": "#/definitions/backend-go_internal_handler_http_response.ServiceStatsResponse"
                 },
                 "token_stats": {
-                    "$ref": "#/definitions/response.TokenStatsResponse"
+                    "$ref": "#/definitions/backend-go_internal_handler_http_response.TokenStatsResponse"
                 },
                 "tool_usage_stats": {
-                    "$ref": "#/definitions/response.ToolUsageStatsResponse"
+                    "$ref": "#/definitions/backend-go_internal_handler_http_response.ToolUsageStatsResponse"
                 }
             }
         },
-        "response.AuthResultResponse": {
+        "backend-go_internal_handler_http_response.AuthResultResponse": {
             "type": "object",
             "properties": {
                 "expires_in": {
                     "type": "integer"
                 },
                 "user": {
-                    "$ref": "#/definitions/response.UserResponse"
+                    "$ref": "#/definitions/backend-go_internal_handler_http_response.UserResponse"
                 }
             }
         },
-        "response.BillingPortalSessionResponse": {
+        "backend-go_internal_handler_http_response.BillingPortalSessionResponse": {
             "type": "object",
             "properties": {
                 "url": {
@@ -4636,7 +4686,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.ChatPinResponse": {
+        "backend-go_internal_handler_http_response.ChatPinResponse": {
             "type": "object",
             "properties": {
                 "chat_type": {
@@ -4655,18 +4705,18 @@ const docTemplate = `{
                 }
             }
         },
-        "response.ChatPinsResponse": {
+        "backend-go_internal_handler_http_response.ChatPinsResponse": {
             "type": "object",
             "properties": {
                 "pins": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.ChatPinResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.ChatPinResponse"
                     }
                 }
             }
         },
-        "response.CheckoutSessionResponse": {
+        "backend-go_internal_handler_http_response.CheckoutSessionResponse": {
             "type": "object",
             "properties": {
                 "session_id": {
@@ -4677,7 +4727,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.ConversationResponse": {
+        "backend-go_internal_handler_http_response.ConversationResponse": {
             "type": "object",
             "properties": {
                 "ai_agent_id": {
@@ -4703,7 +4753,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.ConversationWithDetailsResponse": {
+        "backend-go_internal_handler_http_response.ConversationWithDetailsResponse": {
             "type": "object",
             "properties": {
                 "ai_agent_avatar": {
@@ -4722,7 +4772,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "last_message": {
-                    "$ref": "#/definitions/response.MessageResponse"
+                    "$ref": "#/definitions/backend-go_internal_handler_http_response.MessageResponse"
                 },
                 "message_count": {
                     "type": "integer"
@@ -4735,13 +4785,13 @@ const docTemplate = `{
                 }
             }
         },
-        "response.ConversationsListResponse": {
+        "backend-go_internal_handler_http_response.ConversationsListResponse": {
             "type": "object",
             "properties": {
                 "conversations": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.ConversationWithDetailsResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.ConversationWithDetailsResponse"
                     }
                 },
                 "total": {
@@ -4749,7 +4799,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.DailyActivityPointResponse": {
+        "backend-go_internal_handler_http_response.DailyActivityPointResponse": {
             "type": "object",
             "properties": {
                 "ai_messages": {
@@ -4766,7 +4816,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.EnhancePromptResponse": {
+        "backend-go_internal_handler_http_response.EnhancePromptResponse": {
             "type": "object",
             "properties": {
                 "enhanced_prompt": {
@@ -4778,7 +4828,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.ErrorResponse": {
+        "backend-go_internal_handler_http_response.ErrorResponse": {
             "type": "object",
             "properties": {
                 "code": {
@@ -4792,7 +4842,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.GroupChatResponse": {
+        "backend-go_internal_handler_http_response.GroupChatResponse": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -4814,7 +4864,7 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "last_message": {
-                    "$ref": "#/definitions/response.LastMessageResponse"
+                    "$ref": "#/definitions/backend-go_internal_handler_http_response.LastMessageResponse"
                 },
                 "last_message_at": {
                     "type": "string"
@@ -4822,7 +4872,7 @@ const docTemplate = `{
                 "members": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.GroupMemberResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupMemberResponse"
                     }
                 },
                 "message_count": {
@@ -4842,13 +4892,13 @@ const docTemplate = `{
                 }
             }
         },
-        "response.GroupChatsListResponse": {
+        "backend-go_internal_handler_http_response.GroupChatsListResponse": {
             "type": "object",
             "properties": {
                 "group_chats": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.GroupChatResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupChatResponse"
                     }
                 },
                 "total": {
@@ -4856,7 +4906,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.GroupMemberResponse": {
+        "backend-go_internal_handler_http_response.GroupMemberResponse": {
             "type": "object",
             "properties": {
                 "ai_agent_icon": {
@@ -4888,7 +4938,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.GroupMessageResponse": {
+        "backend-go_internal_handler_http_response.GroupMessageResponse": {
             "type": "object",
             "properties": {
                 "ai_session_id": {
@@ -4927,18 +4977,18 @@ const docTemplate = `{
                 "tool_usages": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.ToolUsageResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.ToolUsageResponse"
                     }
                 }
             }
         },
-        "response.GroupMessagesResponse": {
+        "backend-go_internal_handler_http_response.GroupMessagesResponse": {
             "type": "object",
             "properties": {
                 "messages": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.GroupMessageResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupMessageResponse"
                     }
                 },
                 "total": {
@@ -4946,7 +4996,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.LastMessageResponse": {
+        "backend-go_internal_handler_http_response.LastMessageResponse": {
             "type": "object",
             "properties": {
                 "content": {
@@ -4960,7 +5010,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.MessageResponse": {
+        "backend-go_internal_handler_http_response.MessageResponse": {
             "type": "object",
             "properties": {
                 "ai_session_id": {
@@ -4987,18 +5037,18 @@ const docTemplate = `{
                 "tool_usages": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.ToolUsageResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.ToolUsageResponse"
                     }
                 }
             }
         },
-        "response.MessagesResponse": {
+        "backend-go_internal_handler_http_response.MessagesResponse": {
             "type": "object",
             "properties": {
                 "messages": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.MessageResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.MessageResponse"
                     }
                 },
                 "total": {
@@ -5006,25 +5056,25 @@ const docTemplate = `{
                 }
             }
         },
-        "response.SendMessageResponse": {
+        "backend-go_internal_handler_http_response.SendMessageResponse": {
             "type": "object",
             "properties": {
                 "ai_message": {
-                    "$ref": "#/definitions/response.MessageResponse"
+                    "$ref": "#/definitions/backend-go_internal_handler_http_response.MessageResponse"
                 },
                 "metadata": {},
                 "user_message": {
-                    "$ref": "#/definitions/response.MessageResponse"
+                    "$ref": "#/definitions/backend-go_internal_handler_http_response.MessageResponse"
                 }
             }
         },
-        "response.ServiceStatsResponse": {
+        "backend-go_internal_handler_http_response.ServiceStatsResponse": {
             "type": "object",
             "properties": {
                 "by_service": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.ServiceUsageStatsResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.ServiceUsageStatsResponse"
                     }
                 },
                 "disabled_services": {
@@ -5038,7 +5088,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.ServiceUsageStatsResponse": {
+        "backend-go_internal_handler_http_response.ServiceUsageStatsResponse": {
             "type": "object",
             "properties": {
                 "agent_count": {
@@ -5052,7 +5102,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.SuggestedQuestionsResponse": {
+        "backend-go_internal_handler_http_response.SuggestedQuestionsResponse": {
             "type": "object",
             "properties": {
                 "metadata": {
@@ -5066,11 +5116,11 @@ const docTemplate = `{
                     }
                 },
                 "token_usage": {
-                    "$ref": "#/definitions/response.TokenUsage"
+                    "$ref": "#/definitions/backend-go_internal_handler_http_response.TokenUsage"
                 }
             }
         },
-        "response.TierLimitsResponse": {
+        "backend-go_internal_handler_http_response.TierLimitsResponse": {
             "type": "object",
             "properties": {
                 "max_ai_agents": {
@@ -5093,7 +5143,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.TokenLimitCheckResponse": {
+        "backend-go_internal_handler_http_response.TokenLimitCheckResponse": {
             "type": "object",
             "properties": {
                 "budget_limit_usd": {
@@ -5130,19 +5180,19 @@ const docTemplate = `{
                 }
             }
         },
-        "response.TokenStatsResponse": {
+        "backend-go_internal_handler_http_response.TokenStatsResponse": {
             "type": "object",
             "properties": {
                 "by_model": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.TokensByModelResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.TokensByModelResponse"
                     }
                 },
                 "by_provider": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.TokensByProviderResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.TokensByProviderResponse"
                     }
                 },
                 "completion_tokens": {
@@ -5162,7 +5212,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.TokenUsage": {
+        "backend-go_internal_handler_http_response.TokenUsage": {
             "type": "object",
             "properties": {
                 "completion": {
@@ -5183,7 +5233,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.TokenUsageResponse": {
+        "backend-go_internal_handler_http_response.TokenUsageResponse": {
             "type": "object",
             "properties": {
                 "cost_jpy": {
@@ -5225,7 +5275,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.TokensByModelResponse": {
+        "backend-go_internal_handler_http_response.TokensByModelResponse": {
             "type": "object",
             "properties": {
                 "avg_completion_cost_per_1m": {
@@ -5254,7 +5304,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.TokensByProviderResponse": {
+        "backend-go_internal_handler_http_response.TokensByProviderResponse": {
             "type": "object",
             "properties": {
                 "estimated_cost_usd": {
@@ -5268,7 +5318,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.ToolStatsResponse": {
+        "backend-go_internal_handler_http_response.ToolStatsResponse": {
             "type": "object",
             "properties": {
                 "average_execution_time_ms": {
@@ -5294,7 +5344,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.ToolUsageResponse": {
+        "backend-go_internal_handler_http_response.ToolUsageResponse": {
             "type": "object",
             "properties": {
                 "error_message": {
@@ -5329,19 +5379,19 @@ const docTemplate = `{
                 }
             }
         },
-        "response.ToolUsageStatsResponse": {
+        "backend-go_internal_handler_http_response.ToolUsageStatsResponse": {
             "type": "object",
             "properties": {
                 "by_category": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.ToolsByCategoryResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.ToolsByCategoryResponse"
                     }
                 },
                 "by_tool": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.ToolStatsResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.ToolStatsResponse"
                     }
                 },
                 "failed_calls": {
@@ -5358,7 +5408,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.ToolsByCategoryResponse": {
+        "backend-go_internal_handler_http_response.ToolsByCategoryResponse": {
             "type": "object",
             "properties": {
                 "call_count": {
@@ -5372,7 +5422,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.UserResponse": {
+        "backend-go_internal_handler_http_response.UserResponse": {
             "type": "object",
             "properties": {
                 "avatar_url": {
@@ -5401,7 +5451,7 @@ const docTemplate = `{
                 }
             }
         },
-        "response.UsersResponse": {
+        "backend-go_internal_handler_http_response.UsersResponse": {
             "type": "object",
             "properties": {
                 "total": {
@@ -5410,131 +5460,81 @@ const docTemplate = `{
                 "users": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/response.UserResponse"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.UserResponse"
                     }
                 }
             }
         },
-        "service.CreateAIAgentServiceInput": {
+        "internal_handler_http.PlazaMembersResponse": {
             "type": "object",
-            "required": [
-                "service_class"
-            ],
             "properties": {
-                "enabled": {
-                    "type": "boolean"
-                },
-                "selected_tools": {
+                "members": {
                     "type": "array",
                     "items": {
-                        "type": "string"
+                        "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupMemberResponse"
                     }
+                }
+            }
+        },
+        "internal_handler_http.PlazaResponse": {
+            "type": "object",
+            "properties": {
+                "plaza": {
+                    "$ref": "#/definitions/backend-go_internal_handler_http_response.GroupChatResponse"
+                }
+            }
+        },
+        "internal_handler_http.PlazaSettingsResponse": {
+            "type": "object",
+            "properties": {
+                "auto_stop_turns": {
+                    "type": "integer"
                 },
-                "service_class": {
+                "energy": {
                     "type": "string"
                 },
-                "tool_selection_mode": {
-                    "description": "\"all\" or \"selected\"",
+                "facilitator_persona": {
+                    "type": "string"
+                },
+                "facilitator_presence": {
+                    "type": "string"
+                },
+                "mode": {
+                    "type": "string"
+                },
+                "speech_length": {
+                    "type": "string"
+                },
+                "tempo": {
+                    "type": "string"
+                },
+                "topic": {
+                    "type": "string"
+                },
+                "user_involvement": {
                     "type": "string"
                 }
             }
         },
-        "service.CreateServiceConfigInput": {
-            "type": "object",
-            "required": [
-                "service_class"
-            ],
-            "properties": {
-                "auth": {
-                    "type": "object",
-                    "additionalProperties": true
-                },
-                "config": {
-                    "type": "object",
-                    "additionalProperties": true
-                },
-                "service_class": {
-                    "type": "string"
-                }
-            }
-        },
-        "service.ServiceConfig": {
+        "internal_handler_http.PlazaTopicBreakResponse": {
             "type": "object",
             "properties": {
-                "auth": {
-                    "type": "object",
-                    "additionalProperties": true
-                },
-                "config": {
-                    "type": "object",
-                    "additionalProperties": true
-                },
                 "created_at": {
                     "type": "string"
                 },
                 "id": {
                     "type": "string"
-                },
-                "is_enabled": {
-                    "type": "boolean"
-                },
-                "service_class": {
-                    "type": "string"
-                },
-                "updated_at": {
-                    "type": "string"
-                },
-                "user_id": {
-                    "type": "string"
                 }
             }
         },
-        "service.UpdateAIAgentServiceInput": {
+        "internal_handler_http.PlazaTopicBreaksResponse": {
             "type": "object",
             "properties": {
-                "enabled": {
-                    "type": "boolean"
-                },
-                "selected_tools": {
+                "topic_breaks": {
                     "type": "array",
                     "items": {
-                        "type": "string"
+                        "$ref": "#/definitions/internal_handler_http.PlazaTopicBreakResponse"
                     }
-                },
-                "tool_selection_mode": {
-                    "type": "string"
-                }
-            }
-        },
-        "service.UpdateServiceConfigInput": {
-            "type": "object",
-            "properties": {
-                "auth": {
-                    "type": "object",
-                    "additionalProperties": true
-                },
-                "config": {
-                    "type": "object",
-                    "additionalProperties": true
-                },
-                "is_enabled": {
-                    "type": "boolean"
-                }
-            }
-        },
-        "service.ValidateServiceAuthInput": {
-            "type": "object",
-            "required": [
-                "auth",
-                "service_class"
-            ],
-            "properties": {
-                "auth": {
-                    "type": "object",
-                    "additionalProperties": true
-                },
-                "service_class": {
-                    "type": "string"
                 }
             }
         }
