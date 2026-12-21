@@ -1,6 +1,4 @@
-/**
- * 音声通話 UI の型定義（モック / 将来 Realtime 差し替え用）
- */
+/** 音声通話 UI の型定義（OpenAI Realtime WebRTC） */
 
 export type VoiceCallPhase =
   | "idle"
@@ -29,21 +27,6 @@ export function formatVoiceCallDuration(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);
   const s = totalSeconds % 60;
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-}
-
-export function voiceCallPhaseLabel(phase: VoiceCallPhase): string {
-  switch (phase) {
-    case "idle":
-      return "待機";
-    case "outgoing":
-      return "呼び出し中";
-    case "connecting":
-      return "接続中";
-    case "connected":
-      return "通話中";
-    default:
-      return phase;
-  }
 }
 
 export function voiceCallStatusText(phase: VoiceCallPhase): string {

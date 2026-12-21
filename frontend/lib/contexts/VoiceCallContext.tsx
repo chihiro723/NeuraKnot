@@ -1,7 +1,5 @@
 "use client";
 
-// TODO: replace mock with OpenAI Realtime WebSocket session
-
 import {
   createContext,
   useCallback,
@@ -15,11 +13,12 @@ import type {
   VoiceCallPeer,
   VoiceCallPhase,
 } from "@/lib/voice/voice-call.types";
+import { DEFAULT_VOICE_CALL_CONTROLS } from "@/lib/voice/voice-call.types";
+import { getAgent } from "@/lib/actions/ai-agent";
 import {
-  DEFAULT_VOICE_CALL_CONTROLS,
-  VOICE_CALL_MOCK_CONNECTING_MS,
-  VOICE_CALL_MOCK_OUTGOING_MS,
-} from "@/lib/voice/voice-call.types";
+  connectOpenAIRealtimeVoiceCall,
+  type OpenAIRealtimeCallHandle,
+} from "@/lib/voice/openai-realtime-webrtc";
 
 type VoiceCallContextValue = {
   phase: VoiceCallPhase;
@@ -27,6 +26,7 @@ type VoiceCallContextValue = {
   controls: VoiceCallControls;
   peer: VoiceCallPeer | null;
   agentId: string | null;
+  callError: string | null;
   isActive: boolean;
   isMinimized: boolean;
   isExpanded: boolean;
@@ -35,6 +35,7 @@ type VoiceCallContextValue = {
   minimize: () => void;
   expand: () => void;
   toggleMute: () => void;
+  clearCallError: () => void;
 };
 
 const VoiceCallContext = createContext<VoiceCallContextValue | undefined>(
@@ -55,28 +56,14 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
   const [peer, setPeer] = useState<VoiceCallPeer | null>(null);
   const [agentId, setAgentId] = useState<string | null>(null);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [callError, setCallError] = useState<string | null>(null);
   const [controls, setControls] = useState<VoiceCallControls>(
     DEFAULT_VOICE_CALL_CONTROLS,
   );
 
-  const outgoingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const connectingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const callHandleRef = useRef<OpenAIRealtimeCallHandle | null>(null);
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const clearAllTimers = useCallback(() => {
-    if (outgoingTimerRef.current) {
-      clearTimeout(outgoingTimerRef.current);
-      outgoingTimerRef.current = null;
-    }
-    if (connectingTimerRef.current) {
-      clearTimeout(connectingTimerRef.current);
-      connectingTimerRef.current = null;
-    }
-    if (tickRef.current) {
-      clearInterval(tickRef.current);
-      tickRef.current = null;
-    }
-  }, []);
+  const connectGenRef = useRef(0);
 
   const stopTick = useCallback(() => {
     if (tickRef.current) {
@@ -93,43 +80,94 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
     }, 1000);
   }, [stopTick]);
 
+  const teardownRealtime = useCallback(() => {
+    if (callHandleRef.current) {
+      try {
+        callHandleRef.current.disconnect();
+      } catch {
+        /* ignore */
+      }
+      callHandleRef.current = null;
+    }
+  }, []);
+
   const goIdle = useCallback(() => {
-    clearAllTimers();
+    connectGenRef.current += 1;
+    stopTick();
+    teardownRealtime();
     setPhase("idle");
     setElapsedSec(0);
     setPeer(null);
     setAgentId(null);
     setIsMinimized(false);
     setControls(DEFAULT_VOICE_CALL_CONTROLS);
-  }, [clearAllTimers]);
+  }, [stopTick, teardownRealtime]);
+
+  const endCall = useCallback(() => {
+    if (phase === "idle") return;
+    goIdle();
+  }, [phase, goIdle]);
 
   const startCall = useCallback(
     (nextPeer: VoiceCallPeer, nextAgentId: string) => {
       if (phase !== "idle") return;
-      clearAllTimers();
+
+      const generation = ++connectGenRef.current;
+      setCallError(null);
       setPeer(nextPeer);
       setAgentId(nextAgentId);
       setIsMinimized(false);
       setControls(DEFAULT_VOICE_CALL_CONTROLS);
       setElapsedSec(0);
-      setPhase("outgoing");
+      setPhase("connecting");
 
-      outgoingTimerRef.current = setTimeout(() => {
-        setPhase("connecting");
-        connectingTimerRef.current = setTimeout(() => {
+      (async () => {
+        try {
+          const agentResult = await getAgent(nextAgentId);
+          if (generation !== connectGenRef.current) return;
+          if (!agentResult.success) {
+            setCallError(agentResult.error ?? "エージェント設定の取得に失敗しました");
+            goIdle();
+            return;
+          }
+
+          const agent = agentResult.data;
+          const handle = await connectOpenAIRealtimeVoiceCall({
+            agentId: nextAgentId,
+            voice: {
+              agentName: nextPeer.name,
+              realtimeVoice: agent.realtime_voice,
+              speechSpeed: agent.speech_speed,
+            },
+            onConnectionStateChange: (state) => {
+              if (generation !== connectGenRef.current) return;
+              if (state === "failed" || state === "disconnected") {
+                setCallError("音声接続が切れました");
+                goIdle();
+              }
+            },
+          });
+
+          if (generation !== connectGenRef.current) {
+            handle.disconnect();
+            return;
+          }
+
+          callHandleRef.current = handle;
+          document.body.appendChild(handle.remoteAudio);
           setPhase("connected");
           startTick();
-        }, VOICE_CALL_MOCK_CONNECTING_MS);
-      }, VOICE_CALL_MOCK_OUTGOING_MS);
+        } catch (err) {
+          if (generation !== connectGenRef.current) return;
+          const message =
+            err instanceof Error ? err.message : "音声通話の開始に失敗しました";
+          setCallError(message);
+          goIdle();
+        }
+      })();
     },
-    [phase, clearAllTimers, startTick],
+    [phase, goIdle, startTick],
   );
-
-  const endCall = useCallback(() => {
-    if (phase === "idle") return;
-    stopTick();
-    goIdle();
-  }, [phase, goIdle, stopTick]);
 
   const minimize = useCallback(() => {
     if (phase === "idle") return;
@@ -142,14 +180,22 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
   }, [phase]);
 
   const toggleMute = useCallback(() => {
-    setControls((c) => ({ ...c, isMuted: !c.isMuted }));
+    setControls((c) => {
+      const nextMuted = !c.isMuted;
+      callHandleRef.current?.setMuted(nextMuted);
+      return { ...c, isMuted: nextMuted };
+    });
   }, []);
+
+  const clearCallError = useCallback(() => setCallError(null), []);
 
   useEffect(() => {
     return () => {
-      clearAllTimers();
+      connectGenRef.current += 1;
+      stopTick();
+      teardownRealtime();
     };
-  }, [clearAllTimers]);
+  }, [stopTick, teardownRealtime]);
 
   const isActive = phase !== "idle";
   const isExpanded = isActive && !isMinimized;
@@ -162,6 +208,7 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
         controls,
         peer,
         agentId,
+        callError,
         isActive,
         isMinimized,
         isExpanded,
@@ -170,6 +217,7 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
         minimize,
         expand,
         toggleMute,
+        clearCallError,
       }}
     >
       {children}

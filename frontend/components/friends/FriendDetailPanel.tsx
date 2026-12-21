@@ -24,6 +24,7 @@ import type { AIAgent, AgentService } from "@/lib/types/ai-agent";
 import type { Service, Tool } from "@/lib/types/service";
 import type { LLMPricing } from "@/lib/types/llm-model";
 import { AgentSettingsModal } from "./AgentSettingsModal";
+import { AgentVoiceSettingsCard } from "./AgentVoiceSettingsCard";
 import { LoadingSpinner } from "../ui/feedback/LoadingSpinner";
 
 interface FriendDetailPanelProps {
@@ -426,6 +427,8 @@ export function FriendDetailPanel({ friend }: FriendDetailPanelProps) {
               </div>
             </div>
           )}
+
+          {agent && <AgentVoiceSettingsCard agent={agent} />}
 
           {/* システムプロンプトカード */}
           {agent?.system_prompt && (

@@ -20,6 +20,14 @@ type AgentResponse struct {
 	MaxTokens    int     `json:"max_tokens"`
 	SystemPrompt *string `json:"system_prompt,omitempty"`
 	ToolsEnabled bool    `json:"tools_enabled"`
+	StreamingEnabled bool `json:"streaming_enabled"`
+
+	VoiceEnabled           bool    `json:"voice_enabled"`
+	RealtimeVoice          string  `json:"realtime_voice"`
+	SpeechSpeed            float64 `json:"speech_speed"`
+	VoiceMaxResponseTokens int     `json:"voice_max_response_tokens"`
+	VoiceInstructions      *string `json:"voice_instructions,omitempty"`
+
 	MessageCount int     `json:"message_count"`
 	LastChatAt   *string `json:"last_chat_at,omitempty"`
 	CreatedAt    string  `json:"created_at"`
@@ -41,6 +49,12 @@ func ToAgentResponse(agent *ai.Agent) *AgentResponse {
 		MaxTokens:    agent.MaxTokens,
 		SystemPrompt: agent.SystemPrompt,
 		ToolsEnabled: agent.ToolsEnabled,
+		StreamingEnabled: agent.StreamingEnabled,
+		VoiceEnabled:           agent.VoiceEnabled,
+		RealtimeVoice:          agent.RealtimeVoice,
+		SpeechSpeed:            agent.SpeechSpeed,
+		VoiceMaxResponseTokens: agent.VoiceMaxResponseTokens,
+		VoiceInstructions:      agent.VoiceInstructions,
 		MessageCount: agent.MessageCount,
 		CreatedAt:    agent.CreatedAt.Format(time.RFC3339),
 		UpdatedAt:    agent.UpdatedAt.Format(time.RFC3339),

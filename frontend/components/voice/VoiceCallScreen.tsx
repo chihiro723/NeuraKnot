@@ -22,7 +22,7 @@ export interface VoiceCallScreenProps {
 }
 
 /**
- * LINE 風フルスクリーン音声通話 UI（モック / 将来 Realtime 接続）
+ * LINE 風フルスクリーン音声通話 UI
  */
 export function VoiceCallScreen({
   phase,

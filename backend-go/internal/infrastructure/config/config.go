@@ -33,6 +33,15 @@ type Config struct {
 
 	// サブスクリプション機能有効化フラグ
 	EnableSubscription bool
+
+	// OpenAI（音声 Realtime API。テキストチャットの provider とは独立）
+	OpenAI OpenAIConfig
+}
+
+// OpenAIConfig OpenAI API 設定（Realtime 音声通話用）
+type OpenAIConfig struct {
+	APIKey        string
+	RealtimeModel string
 }
 
 // ServerConfig サーバー設定
@@ -151,6 +160,10 @@ func Load() *Config {
 			PriceIDMax:    getEnv("STRIPE_PRICE_ID_MAX", ""),
 		},
 		EnableSubscription: getEnv("ENABLE_SUBSCRIPTION", "false") == "true",
+		OpenAI: OpenAIConfig{
+			APIKey:        getEnv("OPENAI_API_KEY", ""),
+			RealtimeModel: getEnv("OPENAI_REALTIME_MODEL", "gpt-realtime-2.1-mini"),
+		},
 	}
 }
 

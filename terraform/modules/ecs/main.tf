@@ -206,6 +206,14 @@ resource "aws_ecs_task_definition" "backend_go" {
         {
           name  = "S3_BASE_URL"
           value = "https://${var.s3_bucket_name}.s3.${var.aws_region}.amazonaws.com"
+        },
+        {
+          name  = "OPENAI_API_KEY"
+          value = var.openai_api_key
+        },
+        {
+          name  = "OPENAI_REALTIME_MODEL"
+          value = var.openai_realtime_model
         }
       ]
       logConfiguration = {
