@@ -14,8 +14,11 @@ type GroupChatRepository interface {
 	// FindByID はIDでグループチャットを取得
 	FindByID(ctx context.Context, id uuid.UUID) (*GroupChat, error)
 
-	// FindByUserID はユーザーIDでグループチャットリストを取得
+	// FindByUserID はユーザーIDでグループチャットリストを取得（広場は含まない）
 	FindByUserID(ctx context.Context, userID uuid.UUID) ([]*GroupChat, error)
+
+	// FindPlazaByUserID はユーザーの広場グループを取得（未作成なら ErrPlazaNotFound）
+	FindPlazaByUserID(ctx context.Context, userID uuid.UUID) (*GroupChat, error)
 
 	// Update はグループチャットを更新
 	Update(ctx context.Context, groupChat *GroupChat) error
@@ -43,6 +46,9 @@ type GroupMemberRepository interface {
 
 	// ExistsByGroupChatAndAgent はグループチャットとエージェントの組み合わせでメンバーが存在するかチェック
 	ExistsByGroupChatAndAgent(ctx context.Context, groupChatID, aiAgentID uuid.UUID) (bool, error)
+
+	// UpdateAttendance は出席状態と表示順を同一トランザクションで更新する
+	UpdateAttendance(ctx context.Context, memberID uuid.UUID, isOnline bool, orders map[uuid.UUID]int) error
 }
 
 // GroupMessageRepository はグループメッセージのリポジトリインターフェース

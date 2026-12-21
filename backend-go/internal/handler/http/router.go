@@ -17,11 +17,13 @@ import (
 	chatusecase "backend-go/internal/usecase/chat"
 	chatpinusecase "backend-go/internal/usecase/chatpin"
 	groupchatusecase "backend-go/internal/usecase/groupchat"
+	plazausecase "backend-go/internal/usecase/plaza"
 	llmmodelusecase "backend-go/internal/usecase/llmmodel"
 	llmpricingusecase "backend-go/internal/usecase/llmpricing"
 	serviceusecase "backend-go/internal/usecase/service"
 	"backend-go/internal/usecase/usage"
 	userusecase "backend-go/internal/usecase/user"
+	voiceusecase "backend-go/internal/usecase/voice"
 	"backend-go/pkg/money"
 	"log"
 	"net/http"
@@ -149,8 +151,16 @@ func NewRouter(cfg *config.Config, db *database.Connection) *Router {
 	llmModelHandler := NewLLMModelHandler(llmModelUsecase, llmPricingUsecase)
 	llmPricingHandler := NewLLMPricingHandler(llmPricingUsecase)
 
+	// GroupChat リポジトリ（広場・グループで共有）
+	groupChatRepo := persistence.NewGroupChatRepository(db.DB)
+	groupMemberRepo := persistence.NewGroupMemberRepository(db.DB)
+
+	groupMessageRepo := persistence.NewGroupMessageRepository(db.DB, toolUsageRepo)
+
+	plazaUsecase := plazausecase.NewUsecase(groupChatRepo, groupMemberRepo, aiAgentRepo)
+
 	// AI関連のユースケースとハンドラー
-	agentUsecase := aiusecase.NewAgentUsecase(aiAgentRepo, s3Client, chatPinRepo, llmModelUsecase)
+	agentUsecase := aiusecase.NewAgentUsecase(aiAgentRepo, s3Client, chatPinRepo, llmModelUsecase, plazaUsecase)
 	chatUsecase := chatusecase.NewChatUsecase(aiAgentRepo, conversationRepo, messageRepo, toolUsageRepo, usageRecorder, aiAgentServiceRepo, serviceConfigRepo, userRepo, aiClient, llmModelUsecase)
 
 	aiAgentHandler := NewAIAgentHandler(agentUsecase, serviceUsecase, aiAgentServiceRepo)
@@ -177,14 +187,19 @@ func NewRouter(cfg *config.Config, db *database.Connection) *Router {
 	)
 	billingHandler := NewBillingHandler(billingUsecase)
 
+	// 広場の会話はターンごとに利用上限を確認するため Billing の後に作る
+	plazaSettingsRepo := persistence.NewPlazaSettingsRepository(db.DB)
+	plazaTopicBreakRepo := persistence.NewPlazaTopicBreakRepository(db.DB)
+	plazaConversationUsecase := plazausecase.NewConversationUsecase(groupChatRepo, groupMemberRepo, groupMessageRepo, plazaSettingsRepo, plazaTopicBreakRepo, aiAgentRepo, usageRecorder, billingUsecase, aiClient)
+	plazaSettingsUsecase := plazausecase.NewSettingsUsecase(groupChatRepo, plazaSettingsRepo)
+	plazaTopicUsecase := plazausecase.NewTopicUsecase(groupChatRepo, groupMessageRepo, plazaTopicBreakRepo)
+	plazaHandler := NewPlazaHandler(plazaUsecase, plazaConversationUsecase, plazaSettingsUsecase, plazaTopicUsecase)
+
 	// Webhook関連のハンドラー
 	simpleLogger := NewSimpleLogger() // シンプルなロガーを作成
 	webhookHandler := NewWebhookHandler(billingUsecase, userRepo, cfg.Stripe.WebhookSecret, cfg, simpleLogger)
 
 	// GroupChat関連のハンドラー
-	groupChatRepo := persistence.NewGroupChatRepository(db.DB)
-	groupMemberRepo := persistence.NewGroupMemberRepository(db.DB)
-	groupMessageRepo := persistence.NewGroupMessageRepository(db.DB, toolUsageRepo)
 	messageMentionRepo := persistence.NewMessageMentionRepository(db.DB)
 	groupChatUsecase := groupchatusecase.NewGroupChatUsecase(groupChatRepo, groupMemberRepo, s3Client, chatPinRepo)
 	groupMessageUsecase := groupchatusecase.NewGroupMessageUsecase(groupChatRepo, groupMemberRepo, groupMessageRepo, messageMentionRepo, usageRecorder, toolUsageRepo, aiAgentRepo, aiAgentServiceRepo, serviceConfigRepo, aiClient)
@@ -197,8 +212,13 @@ func NewRouter(cfg *config.Config, db *database.Connection) *Router {
 	// Upload関連のハンドラー
 	uploadHandler := NewUploadHandler(userService, agentUsecase, groupChatUsecase, s3Client)
 
+	// 音声通話（OpenAI Realtime / WebRTC）
+	openaiRealtime := external.NewOpenAIRealtimeClient(cfg.OpenAI.APIKey)
+	voiceCallUsecase := voiceusecase.NewVoiceCallUsecase(aiAgentRepo, openaiRealtime, &cfg.OpenAI)
+	voiceCallHandler := NewVoiceCallHandler(voiceCallUsecase)
+
 	// ルートを設定
-	setupRoutes(engine, userHandler, aiAgentHandler, chatHandler, serviceHandler, promptHandler, analyticsHandler, llmModelHandler, llmPricingHandler, billingHandler, groupChatHandler, chatPinHandler, uploadHandler, webhookHandler, authService)
+	setupRoutes(engine, userHandler, aiAgentHandler, voiceCallHandler, chatHandler, serviceHandler, promptHandler, analyticsHandler, llmModelHandler, llmPricingHandler, billingHandler, plazaHandler, groupChatHandler, chatPinHandler, uploadHandler, webhookHandler, authService)
 
 	return &Router{
 		engine: engine,
@@ -206,7 +226,7 @@ func NewRouter(cfg *config.Config, db *database.Connection) *Router {
 }
 
 // setupRoutes ルートを設定
-func setupRoutes(engine *gin.Engine, userHandler *UserHandler, aiAgentHandler *AIAgentHandler, chatHandler *ChatHandler, serviceHandler *ServiceHandler, promptHandler *PromptHandler, analyticsHandler *AnalyticsHandler, llmModelHandler *LLMModelHandler, llmPricingHandler *LLMPricingHandler, billingHandler *BillingHandler, groupChatHandler *GroupChatHandler, chatPinHandler *ChatPinHandler, uploadHandler *UploadHandler, webhookHandler *WebhookHandler, authService user.AuthService) {
+func setupRoutes(engine *gin.Engine, userHandler *UserHandler, aiAgentHandler *AIAgentHandler, voiceCallHandler *VoiceCallHandler, chatHandler *ChatHandler, serviceHandler *ServiceHandler, promptHandler *PromptHandler, analyticsHandler *AnalyticsHandler, llmModelHandler *LLMModelHandler, llmPricingHandler *LLMPricingHandler, billingHandler *BillingHandler, plazaHandler *PlazaHandler, groupChatHandler *GroupChatHandler, chatPinHandler *ChatPinHandler, uploadHandler *UploadHandler, webhookHandler *WebhookHandler, authService user.AuthService) {
 	// ヘルスチェック（ALB用に/api/healthも追加）
 	engine.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
@@ -261,6 +281,7 @@ func setupRoutes(engine *gin.Engine, userHandler *UserHandler, aiAgentHandler *A
 			aiAgents.POST("/:id/services", aiAgentHandler.AddAgentService)
 			aiAgents.PUT("/:id/services/:service_id", aiAgentHandler.UpdateAgentService)
 			aiAgents.DELETE("/:id/services/:service_id", aiAgentHandler.DeleteAgentService)
+			aiAgents.POST("/:id/voice-call/webrtc", voiceCallHandler.StartWebRTCVoiceCall)
 		}
 
 		// チャット関連（認証必要）
@@ -364,6 +385,19 @@ func setupRoutes(engine *gin.Engine, userHandler *UserHandler, aiAgentHandler *A
 			billingRoutes.POST("/subscription/cancel", billingHandler.CancelSubscription)
 			billingRoutes.GET("/usage", billingHandler.GetCurrentUsage)
 			billingRoutes.GET("/check-limit", billingHandler.CheckTokenLimit)
+		}
+
+		// 広場（認証必要）
+		plazaRoutes := v1.Group("/plaza")
+		plazaRoutes.Use(authMiddleware.RequireAuth())
+		{
+			plazaRoutes.GET("", plazaHandler.GetPlaza)
+			plazaRoutes.GET("/settings", plazaHandler.GetSettings)
+			plazaRoutes.PUT("/settings", plazaHandler.UpdateSettings)
+			plazaRoutes.GET("/topic-breaks", plazaHandler.ListTopicBreaks)
+			plazaRoutes.POST("/topic-breaks", plazaHandler.StartNewTopic)
+			plazaRoutes.PATCH("/members/:memberId/attendance", plazaHandler.ToggleMemberAttendance)
+			plazaRoutes.POST("/messages/stream", plazaHandler.SendMessageStream)
 		}
 
 		// グループチャット関連（認証必要）

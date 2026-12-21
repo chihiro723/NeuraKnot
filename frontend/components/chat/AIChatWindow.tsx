@@ -1,17 +1,16 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Send, Smile, Paperclip, Sparkles, Cpu, Cloud } from "lucide-react";
-import { cn } from "@/lib/utils/cn";
+import { Cpu } from "lucide-react";
 import { useChatMessages } from "./hooks/useChatMessages";
 import { useChatScroll } from "./hooks/useChatScroll";
 import { useStreaming } from "./hooks/useStreaming";
 import { MessageList } from "./MessageList";
-import { StampPicker } from "./StampPicker";
+import { ChatComposer } from "./ChatComposer";
+import { SuggestedQuestionsPanel } from "./SuggestedQuestionsPanel";
 import { TokenLimitModal } from "@/components/modals/TokenLimitModal";
 import { authFetch } from "@/lib/utils/auth-fetch";
 import { getCookie } from "@/lib/utils/cookies";
 import { showToast } from "@/components/ui/ToastContainer";
-import { useIsMobile } from "@/lib/hooks/useResponsive";
 import { sendChatMessage } from "@/lib/api/chat-router";
 import { generateConversationSuggestedQuestions } from "@/lib/api/conversation";
 import { useLocalLLM } from "@/lib/contexts/LocalLLMContext";
@@ -39,7 +38,6 @@ export function AIChatWindow({
   initialUserProfile,
 }: AIChatWindowProps) {
   const router = useRouter();
-  const isMobile = useIsMobile();
   const localLLM = useLocalLLM();
 
   // このエージェントがブラウザローカル(WebLLM)で動作するか
@@ -70,7 +68,6 @@ export function AIChatWindow({
   // ローカルステート
   const [newMessage, setNewMessage] = useState("");
   const [isLoading] = useState(false); // 将来的に使用
-  const [showStampPicker, setShowStampPicker] = useState(false);
   const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
   const [isGeneratingSuggestions, setIsGeneratingSuggestions] = useState(false);
   // 直近の質問候補をどちら（ローカルWebLLM / クラウド）で生成したかの確認用
@@ -89,48 +86,14 @@ export function AIChatWindow({
   } | null>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const footerRef = useRef<HTMLDivElement>(null);
   const MESSAGE_LIMIT = 50;
   const STREAMING_DELAY = 500;
-  const MAX_TEXTAREA_LINES = 10;
-  const LINE_HEIGHT = 24;
 
   // クライアントサイド初期化
   useEffect(() => {
     setIsClient(true);
     setAvatarTimestamp(Date.now());
   }, []);
-
-  // テキストエリアの高さ調整
-  const adjustTextareaHeight = useCallback(() => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
-
-    textarea.style.height = "auto";
-    const maxHeight = LINE_HEIGHT * MAX_TEXTAREA_LINES;
-    const newHeight = Math.min(textarea.scrollHeight, maxHeight);
-    textarea.style.height = `${newHeight}px`;
-  }, []);
-
-  // スタンプピッカー外側クリック検知
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (showStampPicker) {
-        const target = event.target as HTMLElement;
-        if (
-          !target.closest("[data-stamp-picker]") &&
-          !target.closest("[data-smile-button]")
-        ) {
-          setShowStampPicker(false);
-        }
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [showStampPicker]);
 
   // ローカル(WebLLM)エンジンを利用可能な状態にする。
   // WebGPU 判定・初回ダウンロード確認・モデルロードまでを行い、可否を返す。
@@ -229,10 +192,6 @@ export function AIChatWindow({
     setNewMessage("");
     setSuggestedQuestions([]);
     setSuggestionSource(null);
-
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "48px";
-    }
 
     // ユーザーメッセージを即座に表示（Optimistic UI）
     const tempMessageId = `temp-${Date.now()}`;
@@ -420,20 +379,6 @@ export function AIChatWindow({
     localLLM,
   ]);
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        handleSendMessage();
-      }
-    },
-    [handleSendMessage]
-  );
-
-  const handleStampSelect = (stamp: string) => {
-    setNewMessage((prev) => prev + stamp);
-  };
-
   const handleGenerateSuggestions = async () => {
     if (isGeneratingSuggestions || isStreaming || !conversationId) return;
 
@@ -551,193 +496,28 @@ export function AIChatWindow({
       )}
 
       {/* 入力エリア */}
-      <>
-        {/* 質問候補生成ボタン */}
-        <div className="flex-shrink-0 px-4 pt-2 pb-1 bg-gray-50 border-t border-gray-200 dark:bg-gray-900 dark:border-gray-700">
-          <div className="flex justify-between items-center">
-            <button
-              onClick={handleGenerateSuggestions}
-              disabled={
-                isGeneratingSuggestions || isStreaming || messages.length === 0
-              }
-              className={cn(
-                "flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg transition-all duration-200",
-                isGeneratingSuggestions || isStreaming || messages.length === 0
-                  ? "text-gray-400 dark:text-gray-600 cursor-not-allowed"
-                  : "text-green-600 dark:text-emerald-400 hover:bg-green-50 dark:hover:bg-emerald-950 hover:scale-105"
-              )}
-            >
-              {isGeneratingSuggestions ? (
-                <>
-                  <div className="w-4 h-4 rounded-full border-2 border-gray-400 animate-spin border-t-transparent" />
-                  <span>質問候補を生成中...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4" />
-                  <span>質問候補を生成</span>
-                </>
-              )}
-            </button>
-            <div className="flex gap-2 items-center">
-              {/* 生成経路の確認用バッジ（ローカルWebLLM or クラウド） */}
-              {suggestionSource && (
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-full border",
-                    suggestionSource === "local"
-                      ? "text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-950/50 dark:border-emerald-900"
-                      : "text-blue-700 bg-blue-50 border-blue-200 dark:text-blue-300 dark:bg-blue-950/50 dark:border-blue-900"
-                  )}
-                  title={
-                    suggestionSource === "local"
-                      ? "この端末のローカルLLM（WebLLM）で生成・無料"
-                      : "クラウドLLM（gpt-4.1）で生成"
-                  }
-                >
-                  {suggestionSource === "local" ? (
-                    <>
-                      <Cpu className="w-3 h-3" />
-                      ローカル生成
-                    </>
-                  ) : (
-                    <>
-                      <Cloud className="w-3 h-3" />
-                      クラウド生成
-                    </>
-                  )}
-                </span>
-              )}
-              {suggestedQuestions.length > 0 && (
-                <button
-                  onClick={() => {
-                    setSuggestedQuestions([]);
-                    setSuggestionSource(null);
-                  }}
-                  className="text-xs text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-gray-300"
-                >
-                  クリア
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 質問候補カード */}
-        {suggestedQuestions.length > 0 && (
-          <div className="flex-shrink-0 px-4 pb-3 bg-gray-50 dark:bg-gray-900">
-            <div className="grid grid-cols-2 gap-2">
-              {suggestedQuestions.map((question, index) => (
-                <button
-                  key={index}
-                  onClick={() => handleSuggestionClick(question)}
-                  disabled={isStreaming}
-                  className={cn(
-                    "group relative p-4 text-left text-sm rounded-2xl border-2 transition-all duration-300",
-                    "bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900",
-                    "border-gray-200 dark:border-gray-700",
-                    "hover:border-green-400 hover:shadow-lg hover:shadow-green-100",
-                    "dark:hover:border-emerald-400 dark:hover:shadow-emerald-900/20",
-                    "hover:-translate-y-1 active:translate-y-0",
-                    "hover:scale-[1.02] active:scale-[0.98]",
-                    isStreaming &&
-                      "opacity-50 cursor-not-allowed hover:transform-none"
-                  )}
-                >
-                  <span className="block font-medium leading-relaxed text-gray-800 line-clamp-3 dark:text-gray-100">
-                    {question}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div
-          ref={footerRef}
-          className="flex-shrink-0 px-3 pt-0 pb-3 bg-gray-50 md:px-4 md:pb-4 dark:bg-gray-900"
-        >
-          <div className="relative w-full">
-            <div
-              className={cn(
-                "flex flex-col gap-2 px-4 py-3 bg-gray-50 rounded-2xl border border-gray-300 dark:bg-gray-700 dark:border-gray-600",
-                "transition-all duration-200 focus-within:ring-2 focus-within:ring-green-500 dark:focus-within:ring-emerald-500 focus-within:border-green-500 dark:focus-within:border-emerald-500"
-              )}
-            >
-              <textarea
-                ref={textareaRef}
-                value={newMessage}
-                onChange={(e) => {
-                  setNewMessage(e.target.value);
-                  adjustTextareaHeight();
-                }}
-                onKeyDown={handleKeyDown}
-                placeholder={
-                  isMobile
-                    ? "メッセージを入力..."
-                    : "メッセージを入力...（Cmd/Ctrl+Enterで送信）"
-                }
-                className={cn(
-                  "px-0 py-0 w-full bg-transparent border-0 resize-none",
-                  "overflow-y-auto overflow-x-hidden focus:outline-none",
-                  "text-base placeholder-gray-500 text-gray-900 dark:placeholder-gray-400 dark:text-gray-100"
-                )}
-                rows={1}
-                inputMode="text"
-                enterKeyHint="send"
-                style={{ minHeight: "32px", lineHeight: "24px" }}
-                disabled={isLoading || isStreaming}
-              />
-
-              <div className="flex justify-between items-center pt-1 border-t border-gray-200 dark:border-gray-600">
-                <div className="flex gap-1 items-center">
-                  <button
-                    className="p-1.5 text-gray-400 rounded-lg transition-colors dark:text-gray-500 hover:text-green-500 dark:hover:text-emerald-500 hover:bg-gray-100 dark:hover:bg-gray-600"
-                    aria-label="ファイルを添付"
-                  >
-                    <Paperclip className="w-5 h-5" />
-                  </button>
-
-                  <button
-                    data-smile-button
-                    onClick={() => setShowStampPicker(!showStampPicker)}
-                    className={cn(
-                      "p-1.5 rounded-lg transition-colors",
-                      showStampPicker
-                        ? "text-green-500 bg-green-50 dark:text-emerald-500 dark:bg-green-500/10"
-                        : "text-gray-400 dark:text-gray-500 hover:text-green-500 dark:hover:text-emerald-500 hover:bg-gray-100 dark:hover:bg-gray-600"
-                    )}
-                    aria-label="スタンプを選択"
-                  >
-                    <Smile className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <button
-                  onClick={handleSendMessage}
-                  disabled={!newMessage.trim() || isLoading || isStreaming}
-                  className={cn(
-                    "px-4 py-1.5 rounded-xl transition-all duration-200 disabled:cursor-not-allowed flex items-center gap-1.5",
-                    newMessage.trim() && !isLoading && !isStreaming
-                      ? "text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 shadow-sm hover:shadow-md shadow-green-500/40 dark:from-green-500 dark:to-emerald-600 dark:hover:from-green-600 dark:hover:to-emerald-700"
-                      : "text-gray-400 bg-gray-200 dark:text-gray-500 dark:bg-gray-600"
-                  )}
-                >
-                  <Send className="w-4 h-4" />
-                  <span className="text-sm font-medium">送信</span>
-                </button>
-              </div>
-            </div>
-
-            {showStampPicker && (
-              <StampPicker
-                onSelectStamp={handleStampSelect}
-                onClose={() => setShowStampPicker(false)}
-              />
-            )}
-          </div>
-        </div>
-      </>
+      <SuggestedQuestionsPanel
+        suggestions={suggestedQuestions}
+        isGenerating={isGeneratingSuggestions}
+        generateDisabled={
+          isGeneratingSuggestions || isStreaming || messages.length === 0
+        }
+        isStreaming={isStreaming}
+        source={suggestionSource}
+        onGenerate={handleGenerateSuggestions}
+        onClear={() => {
+          setSuggestedQuestions([]);
+          setSuggestionSource(null);
+        }}
+        onSelect={handleSuggestionClick}
+      />
+      <ChatComposer
+        ref={textareaRef}
+        value={newMessage}
+        onChange={setNewMessage}
+        onSend={handleSendMessage}
+        disabled={isLoading || isStreaming}
+      />
 
       {tokenLimitData && (
         <TokenLimitModal

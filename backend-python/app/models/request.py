@@ -37,6 +37,7 @@ class AgentConfig(BaseModel):
     persona: str = "assistant"
     custom_system_prompt: Optional[str] = None
     agent_name: Optional[str] = None  # エージェント名
+    tool_guidance: bool = True  # ツール積極活用の指示を付けるか（広場の短い掛け合いでは false）
 
 
 class ServiceConfig(BaseModel):
@@ -76,10 +77,34 @@ class EnhancePromptRequest(BaseModel):
 
 class MessageItem(BaseModel):
     """メッセージアイテム"""
-    sender_type: str = Field(..., description="送信者タイプ (user/ai)")
+    sender_type: str = Field(..., description="送信者タイプ (user/ai/facilitator)")
     sender_name: Optional[str] = Field(None, description="送信者名（グループチャット用）")
     content: str = Field(..., description="メッセージ内容")
     created_at: str = Field(..., description="作成日時")
+
+
+class PlazaGuest(BaseModel):
+    """広場の司会が選べるゲスト候補（オンラインのエージェント）"""
+    id: str = Field(..., description="AIエージェントID")
+    name: str = Field(..., description="エージェント名")
+    description: Optional[str] = Field(None, description="エージェントの紹介文")
+
+
+class PlazaDirectorSettings(BaseModel):
+    """話し手の選び方に影響する広場の設定（未知の値は既定の振る舞いになる）"""
+    mode: str = Field("casual", description="会話モード: casual / debate / brainstorm / consult")
+    user_involvement: str = Field("sometimes", description="ユーザーへの振り頻度: watch / sometimes / often")
+    topic: Optional[str] = Field(None, max_length=100, description="会話のテーマ")
+
+
+class PlazaNextTurnRequest(BaseModel):
+    """広場の「次に誰が話すか」を司会に判断させるリクエスト"""
+    plaza_id: str = Field(..., description="広場のグループチャットID")
+    user_name: str = Field("ユーザー", description="ユーザーの表示名")
+    conversation: List[MessageItem] = Field(..., min_length=1, description="直近の会話（古い順・最後が直前の発言）")
+    online_guests: List[PlazaGuest] = Field(..., min_length=1, description="話し手にできるオンラインのエージェント")
+    last_speaker_id: Optional[str] = Field(None, description="直前の話し手（エージェントID / facilitator / ユーザーなら null）")
+    settings: PlazaDirectorSettings = Field(default_factory=PlazaDirectorSettings, description="広場の会話設定")
 
 
 class SuggestQuestionsRequest(BaseModel):

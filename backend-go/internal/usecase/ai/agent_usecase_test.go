@@ -23,7 +23,7 @@ func TestCreateAgent_Success(t *testing.T) {
 	// Arrange: モックとテストデータの準備
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	userID := uuid.New()
 	name := "Test Agent"
@@ -49,6 +49,8 @@ func TestCreateAgent_Success(t *testing.T) {
 		personaType,
 		provider,
 		model,
+		0.7,
+		2000,
 		&description,
 		nil,
 		nil,
@@ -73,7 +75,7 @@ func TestCreateAgent_DefaultValues(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	userID := uuid.New()
 	name := "Test Agent"
@@ -93,6 +95,8 @@ func TestCreateAgent_DefaultValues(t *testing.T) {
 		personaType,
 		"", // Provider空 → OpenAIがデフォルト
 		"", // Model空 → gpt-4.1がデフォルト
+		0.7,
+		2000,
 		nil,
 		nil,
 		nil,
@@ -111,7 +115,7 @@ func TestCreateAgent_InvalidPersonaType(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	userID := uuid.New()
 
@@ -123,6 +127,8 @@ func TestCreateAgent_InvalidPersonaType(t *testing.T) {
 		"invalid-persona", // 無効な値
 		"openai",
 		"gpt-4o",
+		0.7,
+		2000,
 		nil,
 		nil,
 		nil,
@@ -140,7 +146,7 @@ func TestCreateAgent_InvalidProvider(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	userID := uuid.New()
 
@@ -152,6 +158,8 @@ func TestCreateAgent_InvalidProvider(t *testing.T) {
 		"assistant",
 		"invalid-provider", // 無効な値
 		"gpt-4o",
+		0.7,
+		2000,
 		nil,
 		nil,
 		nil,
@@ -169,7 +177,7 @@ func TestCreateAgent_RepositoryError(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	userID := uuid.New()
 	repoErr := errors.New("database connection failed")
@@ -184,6 +192,8 @@ func TestCreateAgent_RepositoryError(t *testing.T) {
 		"assistant",
 		"openai",
 		"gpt-4o",
+		0.7,
+		2000,
 		nil,
 		nil,
 		nil,
@@ -206,7 +216,7 @@ func TestGetUserAgents_Success(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	userID := uuid.New()
 	expectedAgents := []*ai.Agent{
@@ -232,7 +242,7 @@ func TestGetUserAgents_EmptyList(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	userID := uuid.New()
 	emptyAgents := []*ai.Agent{}
@@ -253,7 +263,7 @@ func TestGetUserAgents_RepositoryError(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	userID := uuid.New()
 	repoErr := errors.New("database error")
@@ -279,7 +289,7 @@ func TestGetAgentByID_Success(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	agentID := uuid.New()
 	expectedAgent := testhelper.CreateTestAgent("Test Agent")
@@ -303,7 +313,7 @@ func TestGetAgentByID_NotFound(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	agentID := uuid.New()
 	notFoundErr := errors.New("agent not found")
@@ -329,7 +339,7 @@ func TestDeleteAgent_WithoutAvatar(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	agentID := uuid.New()
 	agent := testhelper.CreateTestAgent("Test Agent")
@@ -354,7 +364,7 @@ func TestDeleteAgent_WithAvatar(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	agentID := uuid.New()
 	avatarURL := "https://example.com/avatar.jpg"
@@ -380,7 +390,7 @@ func TestDeleteAgent_S3ErrorContinues(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	agentID := uuid.New()
 	avatarURL := "https://example.com/avatar.jpg"
@@ -408,7 +418,7 @@ func TestDeleteAgent_AgentNotFound(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	agentID := uuid.New()
 	notFoundErr := errors.New("agent not found")
@@ -431,7 +441,7 @@ func TestDeleteAgent_DeleteError(t *testing.T) {
 	// Arrange
 	mockRepo := new(mocks.MockAgentRepository)
 	mockS3 := new(mocks.MockS3Client)
-	uc := NewAgentUsecase(mockRepo, mockS3)
+	uc := NewAgentUsecase(mockRepo, mockS3, nil, nil, nil)
 
 	agentID := uuid.New()
 	agent := testhelper.CreateTestAgent("Test Agent")

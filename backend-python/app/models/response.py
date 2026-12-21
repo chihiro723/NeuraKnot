@@ -107,6 +107,13 @@ class EnhancePromptResponse(BaseModel):
     metadata: Optional[Dict[str, Any]] = None
 
 
+class PlazaNextTurnResponse(BaseModel):
+    """司会が決めた次の話し手"""
+    next_speaker: str  # エージェントID または "facilitator"
+    intent: str  # その話し手に期待する役回り（進行メモ。発言には直接出さない）
+    token_usage: Optional[TokenUsage] = None
+
+
 class SuggestQuestionsResponse(BaseModel):
     """質問候補生成レスポンス"""
     suggestions: List[str]

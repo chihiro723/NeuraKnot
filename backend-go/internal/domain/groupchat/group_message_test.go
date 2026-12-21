@@ -65,6 +65,12 @@ func TestParseSenderType(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name:    "Parse facilitator",
+			input:   "facilitator",
+			want:    SenderTypeFacilitator,
+			wantErr: false,
+		},
+		{
 			name:    "Parse unknown returns error",
 			input:   "unknown",
 			want:    "",
@@ -408,6 +414,26 @@ func TestGroupMessageValidate(t *testing.T) {
 				SenderType:  SenderTypeUser,
 				SenderID:    senderID,
 				Content:     "",
+			},
+			wantErr: true,
+		},
+		{
+			name: "Valid facilitator message without sender ID",
+			message: &GroupMessage{
+				GroupChatID: groupChatID,
+				SenderType:  SenderTypeFacilitator,
+				SenderID:    uuid.Nil,
+				Content:     "Test content",
+			},
+			wantErr: false,
+		},
+		{
+			name: "Facilitator message with sender ID",
+			message: &GroupMessage{
+				GroupChatID: groupChatID,
+				SenderType:  SenderTypeFacilitator,
+				SenderID:    senderID,
+				Content:     "Test content",
 			},
 			wantErr: true,
 		},
